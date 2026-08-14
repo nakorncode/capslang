@@ -33,15 +33,17 @@ Language switching uses `WM_INPUTLANGCHANGEREQUEST` on the foreground window. Ca
 Windows blocks low-level keyboard hooks from a normal process when an elevated window is focused. CapsLang therefore runs as administrator.
 
 1. First launch asks for UAC once.
-2. CapsLang registers a logon scheduled task (`NakornCode\CapsLang`) with highest privileges.
-3. Later logons and tray restarts go through that task — no repeated prompts.
+2. CapsLang writes a current-user Run key so Explorer starts it after logon — including Shutdown+power-on (Fast Startup).
+3. It also registers an on-demand elevated task (`NakornCode\CapsLang`). Later double-clicks use that task so Windows does not ask for UAC again.
+
+CapsLang runs at **High** process priority so the CapsLock remap stays responsive.
 
 Defaults: remap **Enabled**, **Launch on startup**, and elevated task registration are all on.
 
 ### Tray menu
 
 - **Enabled** — remap on/off
-- **Launch on startup** — enable/disable the elevated logon task
+- **Launch on startup** — start CapsLang when the user session is available
 - **Help** — short overview
 - **Exit** — quit
 
@@ -50,7 +52,7 @@ Settings file: `%LOCALAPPDATA%\CapsLang\settings.json`
 ## Tips
 
 - If PowerToys (or anything else) also remaps CapsLock, turn that remap off.
-- Uninstall/disable startup from the tray, or remove the `NakornCode\CapsLang` task in Task Scheduler.
+- Uninstall/disable startup from the tray, or remove the CapsLang Run key and the `NakornCode\CapsLang` task in Task Scheduler.
 - CapsLang is Windows-only.
 
 ## Build
@@ -73,8 +75,8 @@ Output lands in `artifacts\release\`.
 ## Release CI
 
 ```powershell
-git tag v1.0.0
-git push origin v1.0.0
+git tag v1.0.1
+git push origin v1.0.1
 ```
 
 GitHub Actions publishes the portable ZIP, Inno installer, and checksums.

@@ -1,9 +1,18 @@
 use std::os::windows::process::CommandExt;
 use std::process::Command;
-use std::{fs, path::PathBuf};
+use std::{env, fs, path::PathBuf};
+
+use windows::core::PCWSTR;
+use windows::Win32::Foundation::ERROR_SUCCESS;
+use windows::Win32::System::Registry::{
+    RegCloseKey, RegCreateKeyExW, RegDeleteValueW, RegGetValueW, RegSetValueExW, HKEY_CURRENT_USER,
+    KEY_READ, KEY_WRITE, REG_SZ, RRF_RT_REG_SZ,
+};
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const TASK_NAME: &str = r"NakornCode\CapsLang";
+const RUN_VALUE_NAME: &str = "CapsLang";
+const RUN_SUBKEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
 pub fn remove_legacy_startup_shortcut() {
     if let Some(startup) = startup_folder() {
@@ -12,63 +21,70 @@ pub fn remove_legacy_startup_shortcut() {
     }
 }
 
+pub fn launch_on_startup_is_on(run_key_present: bool, legacy_logon_autostart: bool) -> bool {
+    run_key_present || legacy_logon_autostart
+}
+
+pub fn legacy_logon_autostart(task_xml: &str) -> bool {
+    task_xml.contains("<LogonTrigger>") && !task_settings_disabled(task_xml)
+}
+
+pub fn handoff_task_xml(exe_path: &str, user_id: &str) -> String {
+    let command = xml_escape(exe_path);
+    let user = xml_escape(user_id);
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Author>NakornCode</Author>
+    <Description>Start CapsLang elevated on demand so CapsLock works in administrator windows.</Description>
+  </RegistrationInfo>
+  <Triggers />
+  <Principals>
+    <Principal id="Author">
+      <UserId>{user}</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>HighestAvailable</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>true</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Priority>4</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>{command}</Command>
+    </Exec>
+  </Actions>
+</Task>
+"#
+    )
+}
+
 pub fn is_startup_enabled() -> bool {
-    match query_task_xml() {
-        Some(xml) => xml.contains("<Enabled>true</Enabled>") || xml.contains("<Enabled>1</Enabled>"),
-        None => false,
-    }
+    launch_on_startup_is_on(
+        run_key_present(),
+        query_task_xml()
+            .map(|xml| legacy_logon_autostart(&xml))
+            .unwrap_or(false),
+    )
 }
 
-pub fn ensure_registered(enable_at_logon: bool) -> Result<(), String> {
+pub fn ensure_registered(launch_on_startup: bool) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
-    let tr = format!("\"{}\"", exe.display());
-
-    let status = Command::new("schtasks")
-        .args([
-            "/Create",
-            "/F",
-            "/TN",
-            TASK_NAME,
-            "/SC",
-            "ONLOGON",
-            "/RL",
-            "HIGHEST",
-            "/IT",
-            "/TR",
-            &tr,
-        ])
-        .creation_flags(CREATE_NO_WINDOW)
-        .status()
-        .map_err(|e| e.to_string())?;
-
-    if !status.success() {
-        return Err(format!("schtasks /Create failed with {status}"));
-    }
-
-    set_enabled(enable_at_logon)
-}
-
-pub fn set_enabled(enabled: bool) -> Result<(), String> {
-    if !task_exists() {
-        return if enabled {
-            ensure_registered(true)
-        } else {
-            Ok(())
-        };
-    }
-
-    let flag = if enabled { "/ENABLE" } else { "/DISABLE" };
-    let status = Command::new("schtasks")
-        .args(["/Change", "/TN", TASK_NAME, flag])
-        .creation_flags(CREATE_NO_WINDOW)
-        .status()
-        .map_err(|e| e.to_string())?;
-
-    if status.success() {
-        Ok(())
-    } else {
-        Err(format!("schtasks /Change failed with {status}"))
-    }
+    let exe = exe.to_string_lossy();
+    register_handoff_task(&exe)?;
+    set_run_key(launch_on_startup, &exe)
 }
 
 pub fn run_task() -> Result<(), String> {
@@ -89,6 +105,60 @@ pub fn task_exists() -> bool {
     query_task_xml().is_some()
 }
 
+fn register_handoff_task(exe: &str) -> Result<(), String> {
+    let xml = handoff_task_xml(exe, &current_user_id());
+    let path = env::temp_dir().join("CapsLang-handoff-task.xml");
+    write_utf16_le(&path, &xml).map_err(|e| e.to_string())?;
+
+    let status = Command::new("schtasks")
+        .args(["/Create", "/F", "/TN", TASK_NAME, "/XML"])
+        .arg(&path)
+        .creation_flags(CREATE_NO_WINDOW)
+        .status()
+        .map_err(|e| e.to_string())?;
+
+    let _ = fs::remove_file(&path);
+
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("schtasks /Create failed with {status}"))
+    }
+}
+
+fn current_user_id() -> String {
+    let user = env::var("USERNAME").unwrap_or_default();
+    match env::var("USERDOMAIN") {
+        Ok(domain) if !domain.is_empty() && !user.is_empty() => format!("{domain}\\{user}"),
+        _ => user,
+    }
+}
+
+fn write_utf16_le(path: &std::path::Path, xml: &str) -> std::io::Result<()> {
+    let mut bytes = vec![0xFF, 0xFE];
+    for unit in xml.encode_utf16() {
+        bytes.extend_from_slice(&unit.to_le_bytes());
+    }
+    fs::write(path, bytes)
+}
+
+fn xml_escape(value: &str) -> String {
+    value
+        .replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+}
+
+fn task_settings_disabled(task_xml: &str) -> bool {
+    let Some(start) = task_xml.find("<Settings>") else {
+        return false;
+    };
+    let settings = &task_xml[start..];
+    let end = settings.find("</Settings>").unwrap_or(settings.len());
+    settings[..end].contains("<Enabled>false</Enabled>")
+}
+
 fn query_task_xml() -> Option<String> {
     let output = Command::new("schtasks")
         .args(["/Query", "/TN", TASK_NAME, "/XML"])
@@ -100,7 +170,101 @@ fn query_task_xml() -> Option<String> {
         return None;
     }
 
-    String::from_utf8(output.stdout).ok()
+    decode_task_xml(&output.stdout)
+}
+
+fn decode_task_xml(bytes: &[u8]) -> Option<String> {
+    if looks_like_utf16_le(bytes) {
+        decode_utf16_le(bytes)
+    } else {
+        String::from_utf8(bytes.to_vec()).ok()
+    }
+}
+
+fn looks_like_utf16_le(bytes: &[u8]) -> bool {
+    bytes.starts_with(&[0xFF, 0xFE])
+        || (bytes.len() >= 4 && bytes.len() % 2 == 0 && bytes[1] == 0 && bytes[3] == 0)
+}
+
+fn decode_utf16_le(bytes: &[u8]) -> Option<String> {
+    let data = if bytes.starts_with(&[0xFF, 0xFE]) {
+        &bytes[2..]
+    } else {
+        bytes
+    };
+    if data.len() % 2 != 0 {
+        return None;
+    }
+    let units: Vec<u16> = data
+        .chunks_exact(2)
+        .map(|chunk| u16::from_le_bytes([chunk[0], chunk[1]]))
+        .collect();
+    String::from_utf16(&units).ok()
+}
+
+fn run_key_present() -> bool {
+    let subkey = wide(RUN_SUBKEY);
+    let value = wide(RUN_VALUE_NAME);
+    let mut size = 0u32;
+    unsafe {
+        let status = RegGetValueW(
+            HKEY_CURRENT_USER,
+            PCWSTR(subkey.as_ptr()),
+            PCWSTR(value.as_ptr()),
+            RRF_RT_REG_SZ,
+            None,
+            None,
+            Some(&mut size),
+        );
+        status == ERROR_SUCCESS
+    }
+}
+
+fn set_run_key(enabled: bool, exe: &str) -> Result<(), String> {
+    let subkey = wide(RUN_SUBKEY);
+    let value = wide(RUN_VALUE_NAME);
+    let mut key = Default::default();
+
+    unsafe {
+        let status = RegCreateKeyExW(
+            HKEY_CURRENT_USER,
+            PCWSTR(subkey.as_ptr()),
+            None,
+            None,
+            Default::default(),
+            KEY_READ | KEY_WRITE,
+            None,
+            &mut key,
+            None,
+        );
+        if status != ERROR_SUCCESS {
+            return Err(format!("RegCreateKeyExW failed with {status:?}"));
+        }
+
+        let result = if enabled {
+            let data = wide(&format!("\"{exe}\""));
+            let bytes: &[u8] = std::slice::from_raw_parts(
+                data.as_ptr() as *const u8,
+                data.len() * 2,
+            );
+            let status = RegSetValueExW(key, PCWSTR(value.as_ptr()), None, REG_SZ, Some(bytes));
+            if status == ERROR_SUCCESS {
+                Ok(())
+            } else {
+                Err(format!("RegSetValueExW failed with {status:?}"))
+            }
+        } else {
+            let _ = RegDeleteValueW(key, PCWSTR(value.as_ptr()));
+            Ok(())
+        };
+
+        let _ = RegCloseKey(key);
+        result
+    }
+}
+
+fn wide(value: &str) -> Vec<u16> {
+    value.encode_utf16().chain(std::iter::once(0)).collect()
 }
 
 fn startup_folder() -> Option<PathBuf> {
@@ -113,4 +277,71 @@ fn startup_folder() -> Option<PathBuf> {
             .join("Programs")
             .join("Startup"),
     )
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn run_key_counts_as_launch_on_startup() {
+        assert!(launch_on_startup_is_on(true, false));
+    }
+
+    #[test]
+    fn upgrade_from_enabled_logon_task_still_counts_as_on() {
+        assert!(launch_on_startup_is_on(false, true));
+    }
+
+    #[test]
+    fn neither_run_key_nor_legacy_task_is_off() {
+        assert!(!launch_on_startup_is_on(false, false));
+    }
+
+    #[test]
+    fn legacy_onlogon_task_is_detected() {
+        let xml = r#"
+            <Triggers><LogonTrigger><Enabled>true</Enabled></LogonTrigger></Triggers>
+            <Settings><Enabled>true</Enabled></Settings>
+        "#;
+        assert!(legacy_logon_autostart(xml));
+    }
+
+    #[test]
+    fn disabled_legacy_task_is_not_autostart() {
+        let xml = r#"
+            <Triggers><LogonTrigger><Enabled>true</Enabled></LogonTrigger></Triggers>
+            <Settings><Enabled>false</Enabled></Settings>
+        "#;
+        assert!(!legacy_logon_autostart(xml));
+    }
+
+    #[test]
+    fn handoff_task_has_no_logon_trigger() {
+        let xml = handoff_task_xml(r"C:\Program Files\CapsLang\CapsLang.exe", r"PC\user");
+        assert!(!xml.contains("LogonTrigger"));
+        assert!(xml.contains("<Triggers />"));
+        assert!(xml.contains("<AllowStartOnDemand>true</AllowStartOnDemand>"));
+        assert!(xml.contains("<RunLevel>HighestAvailable</RunLevel>"));
+        assert!(xml.contains(r"<Command>C:\Program Files\CapsLang\CapsLang.exe</Command>"));
+        assert!(xml.contains(r"<UserId>PC\user</UserId>"));
+        assert!(xml.contains("<Priority>4</Priority>"));
+    }
+
+    #[test]
+    fn handoff_task_xml_escapes_the_exe_path() {
+        let xml = handoff_task_xml(r"C:\A&B\CapsLang.exe", "user");
+        assert!(xml.contains(r"<Command>C:\A&amp;B\CapsLang.exe</Command>"));
+    }
+
+    #[test]
+    fn utf16_task_xml_without_bom_still_detects_logon_trigger() {
+        let utf8 = "<LogonTrigger><Enabled>true</Enabled></LogonTrigger><Settings><Enabled>true</Enabled></Settings>";
+        let mut utf16 = Vec::new();
+        for unit in utf8.encode_utf16() {
+            utf16.extend_from_slice(&unit.to_le_bytes());
+        }
+        let decoded = decode_task_xml(&utf16).unwrap();
+        assert!(legacy_logon_autostart(&decoded));
+    }
 }

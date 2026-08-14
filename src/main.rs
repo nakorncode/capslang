@@ -1,12 +1,15 @@
 #![windows_subsystem = "windows"]
 
 mod elevate;
+mod handoff;
 mod hook;
 mod settings;
 mod startup;
 mod tray_app;
 
-use crate::elevate::{hand_off_to_elevated_instance, is_elevated, take_single_instance};
+use crate::elevate::{
+    hand_off_to_elevated_instance, is_elevated, raise_to_high_priority, take_single_instance,
+};
 use crate::settings::Settings;
 use crate::startup::{ensure_registered, is_startup_enabled, remove_legacy_startup_shortcut};
 use crate::tray_app::run_tray;
@@ -24,6 +27,8 @@ fn main() {
         None => return,
     };
 
+    raise_to_high_priority();
+
     let first_run = !Settings::exists();
     let settings = Settings::load();
 
@@ -34,9 +39,6 @@ fn main() {
     if first_run {
         let _ = settings.save();
     }
-
-    hook::install(settings.enabled);
-    hook::force_caps_lock_off();
 
     if let Err(error) = run_tray(settings.enabled, startup_on) {
         show_message("CapsLang", &format!("Failed to start tray icon:\n{error}"));
@@ -66,8 +68,9 @@ pub(crate) fn help_text() -> &'static str {
      CapsLock — next input language\r\n\
      Alt+CapsLock — real CapsLock toggle\r\n\r\n\
      CapsLang runs elevated by default so the remap also works in\r\n\
-     administrator windows. The first launch asks for UAC once, then a\r\n\
-     logon scheduled task starts CapsLang quietly afterward.\r\n\r\n\
+     administrator windows. The first launch asks for UAC once. After\r\n\
+     that, Windows starts CapsLang at logon (including Shutdown+power-on)\r\n\
+     and an elevated task lets later launches skip the UAC prompt.\r\n\r\n\
      Tray menu: Enabled, Launch on startup, Help, Exit.\r\n\r\n\
      Turn off any PowerToys CapsLock remap while CapsLang is running.\r\n\r\n\
      Credit by nakorncode\r\n\
