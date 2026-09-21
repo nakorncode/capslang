@@ -42,10 +42,7 @@ mod tests {
 
     #[test]
     fn already_running_exits_quietly() {
-        assert_eq!(
-            on_unelevated_start(true, true),
-            HandoffAction::ExitQuietly
-        );
+        assert_eq!(on_unelevated_start(true, true), HandoffAction::ExitQuietly);
     }
 
     #[test]
@@ -58,10 +55,7 @@ mod tests {
 
     #[test]
     fn missing_task_requests_uac() {
-        assert_eq!(
-            on_unelevated_start(false, false),
-            HandoffAction::RequestUac
-        );
+        assert_eq!(on_unelevated_start(false, false), HandoffAction::RequestUac);
     }
 
     #[test]

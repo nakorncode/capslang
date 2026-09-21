@@ -27,3 +27,7 @@ _Avoid_: Realtime, faster startup (startup timing is Launch on startup)
 **Single instance**:
 At most one CapsLang process. A second start is a Handoff or a quiet exit, not a second remap.
 _Avoid_: mutex
+
+**Diagnostic log**:
+The always-on append-only file next to settings that records Launch on startup and Handoff.
+_Avoid_: Event Log, debug output, trace

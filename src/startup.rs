@@ -5,8 +5,8 @@ use std::{env, fs, path::PathBuf};
 use windows::core::PCWSTR;
 use windows::Win32::Foundation::ERROR_SUCCESS;
 use windows::Win32::System::Registry::{
-    RegCloseKey, RegCreateKeyExW, RegDeleteValueW, RegGetValueW, RegSetValueExW, HKEY_CURRENT_USER,
-    KEY_READ, KEY_WRITE, REG_SZ, RRF_RT_REG_SZ,
+    RegCloseKey, RegCreateKeyExW, RegDeleteValueW, RegFlushKey, RegGetValueW, RegSetValueExW,
+    HKEY_CURRENT_USER, KEY_READ, KEY_WRITE, REG_SZ, RRF_RT_REG_SZ,
 };
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
@@ -203,21 +203,7 @@ fn decode_utf16_le(bytes: &[u8]) -> Option<String> {
 }
 
 fn run_key_present() -> bool {
-    let subkey = wide(RUN_SUBKEY);
-    let value = wide(RUN_VALUE_NAME);
-    let mut size = 0u32;
-    unsafe {
-        let status = RegGetValueW(
-            HKEY_CURRENT_USER,
-            PCWSTR(subkey.as_ptr()),
-            PCWSTR(value.as_ptr()),
-            RRF_RT_REG_SZ,
-            None,
-            None,
-            Some(&mut size),
-        );
-        status == ERROR_SUCCESS
-    }
+    run_key_value().is_some_and(|value| !value.trim().is_empty())
 }
 
 fn set_run_key(enabled: bool, exe: &str) -> Result<(), String> {
@@ -243,10 +229,8 @@ fn set_run_key(enabled: bool, exe: &str) -> Result<(), String> {
 
         let result = if enabled {
             let data = wide(&format!("\"{exe}\""));
-            let bytes: &[u8] = std::slice::from_raw_parts(
-                data.as_ptr() as *const u8,
-                data.len() * 2,
-            );
+            let bytes: &[u8] =
+                std::slice::from_raw_parts(data.as_ptr() as *const u8, data.len() * 2);
             let status = RegSetValueExW(key, PCWSTR(value.as_ptr()), None, REG_SZ, Some(bytes));
             if status == ERROR_SUCCESS {
                 Ok(())
@@ -258,9 +242,84 @@ fn set_run_key(enabled: bool, exe: &str) -> Result<(), String> {
             Ok(())
         };
 
+        let flush_result = if result.is_ok() {
+            let status = RegFlushKey(key);
+            if status == ERROR_SUCCESS {
+                Ok(())
+            } else {
+                Err(format!("RegFlushKey failed with {status:?}"))
+            }
+        } else {
+            Ok(())
+        };
+
         let _ = RegCloseKey(key);
-        result
+        result?;
+        flush_result?;
+
+        if enabled {
+            let actual = run_key_value()
+                .ok_or_else(|| "startup Run value was not readable after writing".to_string())?;
+            if !run_value_matches(&actual, exe) {
+                return Err("startup Run value did not match the installed executable".to_string());
+            }
+        } else if run_key_value().is_some() {
+            return Err("startup Run value remained after disabling startup".to_string());
+        }
+
+        Ok(())
     }
+}
+
+fn run_key_value() -> Option<String> {
+    let subkey = wide(RUN_SUBKEY);
+    let value = wide(RUN_VALUE_NAME);
+    let mut size = 0u32;
+    unsafe {
+        let status = RegGetValueW(
+            HKEY_CURRENT_USER,
+            PCWSTR(subkey.as_ptr()),
+            PCWSTR(value.as_ptr()),
+            RRF_RT_REG_SZ,
+            None,
+            None,
+            Some(&mut size),
+        );
+        if status != ERROR_SUCCESS || size < 2 {
+            return None;
+        }
+
+        let mut data = vec![0u16; (size as usize).div_ceil(2)];
+        let mut bytes = size;
+        let status = RegGetValueW(
+            HKEY_CURRENT_USER,
+            PCWSTR(subkey.as_ptr()),
+            PCWSTR(value.as_ptr()),
+            RRF_RT_REG_SZ,
+            None,
+            Some(data.as_mut_ptr().cast()),
+            Some(&mut bytes),
+        );
+        if status != ERROR_SUCCESS {
+            return None;
+        }
+
+        let units = &data[..(bytes as usize / 2).min(data.len())];
+        Some(
+            String::from_utf16_lossy(units)
+                .trim_end_matches('\0')
+                .to_string(),
+        )
+    }
+}
+
+fn run_value_matches(actual: &str, exe: &str) -> bool {
+    let actual = actual.trim();
+    let actual = actual
+        .strip_prefix('"')
+        .and_then(|value| value.strip_suffix('"'))
+        .unwrap_or(actual);
+    actual.eq_ignore_ascii_case(exe)
 }
 
 fn wide(value: &str) -> Vec<u16> {
@@ -343,5 +402,21 @@ mod tests {
         }
         let decoded = decode_task_xml(&utf16).unwrap();
         assert!(legacy_logon_autostart(&decoded));
+    }
+
+    #[test]
+    fn run_value_matches_quoted_executable_path() {
+        assert!(run_value_matches(
+            r#""C:\Program Files\CapsLang\CapsLang.exe""#,
+            r"C:\Program Files\CapsLang\CapsLang.exe",
+        ));
+    }
+
+    #[test]
+    fn run_value_rejects_a_different_executable_path() {
+        assert!(!run_value_matches(
+            r#""C:\Program Files\Other\CapsLang.exe""#,
+            r"C:\Program Files\CapsLang\CapsLang.exe",
+        ));
     }
 }

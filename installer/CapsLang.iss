@@ -1,6 +1,6 @@
 #define MyAppName "CapsLang"
 #ifndef MyAppVersion
-#define MyAppVersion "1.0.1"
+#define MyAppVersion "1.0.3"
 #endif
 #define MyAppPublisher "NakornCode"
 #define MyAppExeName "CapsLang.exe"

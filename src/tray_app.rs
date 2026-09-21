@@ -1,3 +1,4 @@
+use crate::diag;
 use crate::help_text;
 use crate::hook;
 use crate::settings::Settings;
@@ -13,6 +14,7 @@ use windows::Win32::UI::WindowsAndMessaging::{
     WM_QUIT,
 };
 
+const ID_VERSION: &str = "version";
 const ID_ENABLED: &str = "enabled";
 const ID_STARTUP: &str = "startup";
 const ID_HELP: &str = "help";
@@ -29,6 +31,7 @@ pub fn run_tray(enabled_on: bool, startup_on: bool) -> Result<(), Box<dyn std::e
             Err(_) => thread::sleep(TRAY_RETRY_GAP),
         }
     };
+    diag::write("tray", &[("result", "ok")]);
     let _tray = tray_ui;
 
     hook::install(enabled_on);
@@ -51,10 +54,27 @@ pub fn run_tray(enabled_on: bool, startup_on: bool) -> Result<(), Box<dyn std::e
                     }
                     ID_STARTUP => {
                         let checked = startup_item.is_checked();
-                        let _ = ensure_registered(checked);
+                        match ensure_registered(checked) {
+                            Ok(()) => diag::write(
+                                "register",
+                                &[
+                                    ("startup", if checked { "1" } else { "0" }),
+                                    ("result", "ok"),
+                                ],
+                            ),
+                            Err(error) => diag::write(
+                                "register",
+                                &[
+                                    ("startup", if checked { "1" } else { "0" }),
+                                    ("result", "err"),
+                                    ("error", &error),
+                                ],
+                            ),
+                        }
                     }
                     ID_HELP => show_help(),
                     ID_EXIT => {
+                        diag::write("exit", &[("reason", "menu")]);
                         running.store(false, Ordering::Relaxed);
                         windows::Win32::UI::WindowsAndMessaging::PostQuitMessage(0);
                     }
@@ -83,6 +103,8 @@ fn try_build_tray(
     startup_on: bool,
 ) -> Result<(TrayIcon, CheckMenuItem, CheckMenuItem), Box<dyn std::error::Error>> {
     let icon = load_icon()?;
+    let version_label = format!("CapsLang {}", env!("CARGO_PKG_VERSION"));
+    let version_item = MenuItem::with_id(ID_VERSION, &version_label, false, None);
     let enabled_item = CheckMenuItem::with_id(ID_ENABLED, "Enabled", true, enabled_on, None);
     let startup_item =
         CheckMenuItem::with_id(ID_STARTUP, "Launch on startup", true, startup_on, None);
@@ -90,6 +112,8 @@ fn try_build_tray(
     let exit_item = MenuItem::with_id(ID_EXIT, "Exit", true, None);
 
     let menu = Menu::new();
+    menu.append(&version_item)?;
+    menu.append(&PredefinedMenuItem::separator())?;
     menu.append(&enabled_item)?;
     menu.append(&startup_item)?;
     menu.append(&PredefinedMenuItem::separator())?;

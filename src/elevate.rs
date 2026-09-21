@@ -1,3 +1,4 @@
+use crate::diag;
 use crate::handoff::{after_task_verify, after_uac, on_unelevated_start, HandoffAction};
 use crate::startup::{run_task, task_exists};
 use std::mem::size_of;
@@ -83,12 +84,40 @@ pub fn raise_to_high_priority() {
 }
 
 pub fn hand_off_to_elevated_instance() {
-    match on_unelevated_start(other_instance_running(), task_exists()) {
-        HandoffAction::ExitQuietly => {}
+    let instance = other_instance_running();
+    let task = task_exists();
+    let action = on_unelevated_start(instance, task);
+    diag::write(
+        "handoff",
+        &[
+            ("instance", if instance { "1" } else { "0" }),
+            ("task", if task { "1" } else { "0" }),
+            ("action", action_name(action)),
+        ],
+    );
+
+    match action {
+        HandoffAction::ExitQuietly => {
+            diag::write("exit", &[("reason", "handoff-quiet")]);
+        }
         HandoffAction::RunTaskThenVerify => {
-            let _ = run_task();
-            match after_task_verify(wait_for_other_instance()) {
-                HandoffAction::ExitQuietly => {}
+            match run_task() {
+                Ok(()) => diag::write("task_run", &[("result", "ok")]),
+                Err(error) => diag::write("task_run", &[("result", "err"), ("error", &error)]),
+            }
+            let alive = wait_for_other_instance();
+            let next = after_task_verify(alive);
+            diag::write(
+                "verify",
+                &[
+                    ("instance", if alive { "1" } else { "0" }),
+                    ("action", action_name(next)),
+                ],
+            );
+            match next {
+                HandoffAction::ExitQuietly => {
+                    diag::write("exit", &[("reason", "handoff-verified")]);
+                }
                 _ => request_uac(),
             }
         }
@@ -97,11 +126,37 @@ pub fn hand_off_to_elevated_instance() {
     }
 }
 
+fn action_name(action: HandoffAction) -> &'static str {
+    match action {
+        HandoffAction::ExitQuietly => "exit-quietly",
+        HandoffAction::RunTaskThenVerify => "run-task",
+        HandoffAction::RequestUac => "request-uac",
+        HandoffAction::ShowUacCancelled => "uac-cancelled",
+    }
+}
+
 fn request_uac() {
-    match after_uac(relaunch_elevated().is_ok()) {
-        HandoffAction::ExitQuietly => {}
-        HandoffAction::ShowUacCancelled => show_uac_cancelled(),
-        _ => show_uac_cancelled(),
+    let accepted = relaunch_elevated().is_ok();
+    let next = after_uac(accepted);
+    diag::write(
+        "uac",
+        &[
+            ("accepted", if accepted { "1" } else { "0" }),
+            ("action", action_name(next)),
+        ],
+    );
+    match next {
+        HandoffAction::ExitQuietly => {
+            diag::write("exit", &[("reason", "handoff-uac")]);
+        }
+        HandoffAction::ShowUacCancelled => {
+            diag::write("exit", &[("reason", "uac-cancelled")]);
+            show_uac_cancelled();
+        }
+        _ => {
+            diag::write("exit", &[("reason", "uac-cancelled")]);
+            show_uac_cancelled();
+        }
     }
 }
 
@@ -116,6 +171,58 @@ fn wait_for_other_instance() -> bool {
         }
         thread::sleep(INSTANCE_POLL);
     }
+}
+
+pub fn parent_process() -> (u32, String) {
+    let current = unsafe { GetCurrentProcessId() };
+    let Some((parent_pid, _)) = process_named(current) else {
+        return (0, "unknown".into());
+    };
+    match process_named(parent_pid) {
+        Some((_, name)) => (parent_pid, name),
+        None => (parent_pid, "unknown".into()),
+    }
+}
+
+fn process_named(process_id: u32) -> Option<(u32, String)> {
+    let snapshot = unsafe { CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) };
+    let Ok(snapshot) = snapshot else {
+        return None;
+    };
+
+    let mut entry = PROCESSENTRY32W {
+        dwSize: size_of::<PROCESSENTRY32W>() as u32,
+        ..Default::default()
+    };
+
+    let found = unsafe {
+        if Process32FirstW(snapshot, &mut entry).is_err() {
+            None
+        } else {
+            loop {
+                if entry.th32ProcessID == process_id {
+                    let name = utf16_z(&entry.szExeFile);
+                    break Some((entry.th32ParentProcessID, name));
+                }
+                if Process32NextW(snapshot, &mut entry).is_err() {
+                    break None;
+                }
+            }
+        }
+    };
+
+    unsafe {
+        let _ = CloseHandle(snapshot);
+    }
+    found
+}
+
+fn utf16_z(sz_exe_file: &[u16]) -> String {
+    let end = sz_exe_file
+        .iter()
+        .position(|&c| c == 0)
+        .unwrap_or(sz_exe_file.len());
+    String::from_utf16_lossy(&sz_exe_file[..end])
 }
 
 fn other_instance_running() -> bool {
@@ -181,9 +288,7 @@ fn process_is_elevated(process_id: u32) -> bool {
 }
 
 fn is_capslang_exe(sz_exe_file: &[u16]) -> bool {
-    let end = sz_exe_file.iter().position(|&c| c == 0).unwrap_or(sz_exe_file.len());
-    let name = String::from_utf16_lossy(&sz_exe_file[..end]);
-    name.eq_ignore_ascii_case("CapsLang.exe")
+    utf16_z(sz_exe_file).eq_ignore_ascii_case("CapsLang.exe")
 }
 
 fn relaunch_elevated() -> windows::core::Result<()> {
