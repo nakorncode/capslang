@@ -44,15 +44,26 @@ Defaults: remap **Enabled**, **Launch on startup**, and elevated task registrati
 
 - **Enabled** — remap on/off
 - **Launch on startup** — start CapsLang when the user session is available
+- **High priority startup** — start CapsLang at the beginning of sign-in, before other startup apps (turns Launch on startup on)
 - **Help** — short overview
 - **Exit** — quit
 
 Settings file: `%LOCALAPPDATA%\CapsLang\settings.json`
 
+### High priority startup
+
+Launch on startup uses the Run key, which Explorer starts after the desktop loads. High priority startup adds an elevated task for your user, `NakornCode\CapsLang Startup`, that starts CapsLang at sign-in instead. The keyboard hook starts right away, and the tray appears once the taskbar exists. Turning it off removes that task and returns to the Run key.
+
+To check after a sign-in whether CapsLang was first:
+
+```bash
+powershell -ExecutionPolicy Bypass -File scripts/check-startup-order.ps1
+```
+
 ## Tips
 
 - If PowerToys (or anything else) also remaps CapsLock, turn that remap off.
-- Uninstall/disable startup from the tray, or remove the CapsLang Run key and the `NakornCode\CapsLang` task in Task Scheduler.
+- Uninstall/disable startup from the tray, or remove the CapsLang Run key and the `NakornCode\CapsLang` and `NakornCode\CapsLang Startup` tasks in Task Scheduler.
 - CapsLang is Windows-only.
 
 ## Build

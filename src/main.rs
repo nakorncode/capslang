@@ -13,17 +13,27 @@ use crate::elevate::{
     take_single_instance,
 };
 use crate::settings::Settings;
-use crate::startup::{ensure_registered, is_startup_enabled, remove_legacy_startup_shortcut};
+use crate::startup::{
+    ensure_registered, has_startup_argument, is_high_priority_startup_enabled, is_startup_enabled,
+    remove_legacy_startup_shortcut,
+};
 use crate::tray_app::run_tray;
+use std::env;
 use windows::core::PCWSTR;
 use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONINFORMATION, MB_OK};
 
 fn main() {
+    let args: Vec<String> = env::args().collect();
+    let startup_mode = has_startup_argument(&args);
     let (parent_pid, parent_name) = parent_process();
     let parent_pid = parent_pid.to_string();
     diag::write(
         "start",
-        &[("parent", &parent_name), ("parent_pid", &parent_pid)],
+        &[
+            ("parent", &parent_name),
+            ("parent_pid", &parent_pid),
+            ("mode", if startup_mode { "startup" } else { "manual" }),
+        ],
     );
 
     if !is_elevated() {
@@ -46,11 +56,13 @@ fn main() {
 
     remove_legacy_startup_shortcut();
     let startup_on = first_run || is_startup_enabled();
-    match ensure_registered(startup_on) {
+    let high_priority_on = is_high_priority_startup_enabled();
+    match ensure_registered(startup_on, high_priority_on) {
         Ok(()) => diag::write(
             "register",
             &[
                 ("startup", if startup_on { "1" } else { "0" }),
+                ("high", if high_priority_on { "1" } else { "0" }),
                 ("result", "ok"),
             ],
         ),
@@ -58,6 +70,7 @@ fn main() {
             "register",
             &[
                 ("startup", if startup_on { "1" } else { "0" }),
+                ("high", if high_priority_on { "1" } else { "0" }),
                 ("result", "err"),
                 ("error", &error),
             ],
@@ -68,7 +81,7 @@ fn main() {
         let _ = settings.save();
     }
 
-    if let Err(error) = run_tray(settings.enabled, startup_on) {
+    if let Err(error) = run_tray(settings.enabled, startup_on, high_priority_on, startup_mode) {
         let message = format!("Failed to start tray icon:\n{error}");
         diag::write("tray", &[("result", "err"), ("error", &message)]);
         show_message("CapsLang", &message);
@@ -102,7 +115,9 @@ pub(crate) fn help_text() -> &'static str {
      administrator windows. The first launch asks for UAC once. After\r\n\
      that, Windows starts CapsLang at logon (including Shutdown+power-on)\r\n\
      and an elevated task lets later launches skip the UAC prompt.\r\n\r\n\
-     Tray menu: Enabled, Launch on startup, Help, Exit.\r\n\
+     High priority startup starts CapsLang at the start of sign-in,\r\n\
+     before other startup apps, instead of after Explorer.\r\n\r\n\
+     Tray menu: Enabled, Launch on startup, High priority startup, Help, Exit.\r\n\
      Diagnostic log: %LOCALAPPDATA%\\CapsLang\\capslang.log\r\n\r\n\
      Turn off any PowerToys CapsLock remap while CapsLang is running.\r\n\r\n\
      Credit by nakorncode\r\n\

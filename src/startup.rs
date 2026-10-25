@@ -11,6 +11,8 @@ use windows::Win32::System::Registry::{
 
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 const TASK_NAME: &str = r"NakornCode\CapsLang";
+const STARTUP_TASK_NAME: &str = r"NakornCode\CapsLang Startup";
+const STARTUP_ARGUMENT: &str = "--startup";
 const RUN_VALUE_NAME: &str = "CapsLang";
 const RUN_SUBKEY: &str = r"Software\Microsoft\Windows\CurrentVersion\Run";
 
@@ -19,6 +21,10 @@ pub fn remove_legacy_startup_shortcut() {
         let shortcut = startup.join("CapsLang.lnk");
         let _ = fs::remove_file(shortcut);
     }
+}
+
+pub fn has_startup_argument(args: &[String]) -> bool {
+    args.iter().any(|arg| arg == STARTUP_ARGUMENT)
 }
 
 pub fn launch_on_startup_is_on(run_key_present: bool, legacy_logon_autostart: bool) -> bool {
@@ -71,20 +77,80 @@ pub fn handoff_task_xml(exe_path: &str, user_id: &str) -> String {
     )
 }
 
+/// Runs elevated at this user's sign-in, before the Run key (which waits for Explorer).
+pub fn startup_task_xml(exe_path: &str, user_id: &str) -> String {
+    let command = xml_escape(exe_path);
+    let user = xml_escape(user_id);
+    format!(
+        r#"<?xml version="1.0" encoding="UTF-16"?>
+<Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
+  <RegistrationInfo>
+    <Author>NakornCode</Author>
+    <Description>Start CapsLang first at sign-in, elevated, so CapsLock works as soon as the session is up.</Description>
+  </RegistrationInfo>
+  <Triggers>
+    <LogonTrigger>
+      <Enabled>true</Enabled>
+      <UserId>{user}</UserId>
+    </LogonTrigger>
+  </Triggers>
+  <Principals>
+    <Principal id="Author">
+      <UserId>{user}</UserId>
+      <LogonType>InteractiveToken</LogonType>
+      <RunLevel>HighestAvailable</RunLevel>
+    </Principal>
+  </Principals>
+  <Settings>
+    <MultipleInstancesPolicy>IgnoreNew</MultipleInstancesPolicy>
+    <DisallowStartIfOnBatteries>false</DisallowStartIfOnBatteries>
+    <StopIfGoingOnBatteries>false</StopIfGoingOnBatteries>
+    <AllowHardTerminate>true</AllowHardTerminate>
+    <StartWhenAvailable>true</StartWhenAvailable>
+    <AllowStartOnDemand>true</AllowStartOnDemand>
+    <Enabled>true</Enabled>
+    <Hidden>true</Hidden>
+    <RunOnlyIfIdle>false</RunOnlyIfIdle>
+    <WakeToRun>false</WakeToRun>
+    <ExecutionTimeLimit>PT0S</ExecutionTimeLimit>
+    <Priority>0</Priority>
+  </Settings>
+  <Actions Context="Author">
+    <Exec>
+      <Command>{command}</Command>
+      <Arguments>{STARTUP_ARGUMENT}</Arguments>
+    </Exec>
+  </Actions>
+</Task>
+"#
+    )
+}
+
 pub fn is_startup_enabled() -> bool {
     launch_on_startup_is_on(
-        run_key_present(),
-        query_task_xml()
+        run_key_present() || startup_task_exists(),
+        query_task_xml(TASK_NAME)
             .map(|xml| legacy_logon_autostart(&xml))
             .unwrap_or(false),
     )
 }
 
-pub fn ensure_registered(launch_on_startup: bool) -> Result<(), String> {
+pub fn is_high_priority_startup_enabled() -> bool {
+    startup_task_exists()
+}
+
+pub fn ensure_registered(launch_on_startup: bool, high_priority: bool) -> Result<(), String> {
     let exe = std::env::current_exe().map_err(|e| e.to_string())?;
     let exe = exe.to_string_lossy();
     register_handoff_task(&exe)?;
-    set_run_key(launch_on_startup, &exe)
+
+    if high_priority {
+        register_startup_task(&exe)?;
+        set_run_key(false, &exe)
+    } else {
+        delete_startup_task()?;
+        set_run_key(launch_on_startup, &exe)
+    }
 }
 
 pub fn run_task() -> Result<(), String> {
@@ -102,16 +168,27 @@ pub fn run_task() -> Result<(), String> {
 }
 
 pub fn task_exists() -> bool {
-    query_task_xml().is_some()
+    query_task_xml(TASK_NAME).is_some()
+}
+
+fn startup_task_exists() -> bool {
+    query_task_xml(STARTUP_TASK_NAME).is_some()
 }
 
 fn register_handoff_task(exe: &str) -> Result<(), String> {
-    let xml = handoff_task_xml(exe, &current_user_id());
-    let path = env::temp_dir().join("CapsLang-handoff-task.xml");
-    write_utf16_le(&path, &xml).map_err(|e| e.to_string())?;
+    create_task(TASK_NAME, &handoff_task_xml(exe, &current_user_id()))
+}
+
+fn register_startup_task(exe: &str) -> Result<(), String> {
+    create_task(STARTUP_TASK_NAME, &startup_task_xml(exe, &current_user_id()))
+}
+
+fn create_task(name: &str, xml: &str) -> Result<(), String> {
+    let path = env::temp_dir().join("CapsLang-task.xml");
+    write_utf16_le(&path, xml).map_err(|e| e.to_string())?;
 
     let status = Command::new("schtasks")
-        .args(["/Create", "/F", "/TN", TASK_NAME, "/XML"])
+        .args(["/Create", "/F", "/TN", name, "/XML"])
         .arg(&path)
         .creation_flags(CREATE_NO_WINDOW)
         .status()
@@ -122,7 +199,25 @@ fn register_handoff_task(exe: &str) -> Result<(), String> {
     if status.success() {
         Ok(())
     } else {
-        Err(format!("schtasks /Create failed with {status}"))
+        Err(format!("schtasks /Create {name} failed with {status}"))
+    }
+}
+
+fn delete_startup_task() -> Result<(), String> {
+    if !startup_task_exists() {
+        return Ok(());
+    }
+
+    let status = Command::new("schtasks")
+        .args(["/Delete", "/TN", STARTUP_TASK_NAME, "/F"])
+        .creation_flags(CREATE_NO_WINDOW)
+        .status()
+        .map_err(|e| e.to_string())?;
+
+    if status.success() {
+        Ok(())
+    } else {
+        Err(format!("schtasks /Delete failed with {status}"))
     }
 }
 
@@ -159,9 +254,9 @@ fn task_settings_disabled(task_xml: &str) -> bool {
     settings[..end].contains("<Enabled>false</Enabled>")
 }
 
-fn query_task_xml() -> Option<String> {
+fn query_task_xml(name: &str) -> Option<String> {
     let output = Command::new("schtasks")
-        .args(["/Query", "/TN", TASK_NAME, "/XML"])
+        .args(["/Query", "/TN", name, "/XML"])
         .creation_flags(CREATE_NO_WINDOW)
         .output()
         .ok()?;
@@ -391,6 +486,31 @@ mod tests {
     fn handoff_task_xml_escapes_the_exe_path() {
         let xml = handoff_task_xml(r"C:\A&B\CapsLang.exe", "user");
         assert!(xml.contains(r"<Command>C:\A&amp;B\CapsLang.exe</Command>"));
+    }
+
+    #[test]
+    fn startup_task_runs_elevated_at_this_users_logon_with_startup_argument() {
+        let xml = startup_task_xml(r"C:\Program Files\CapsLang\CapsLang.exe", r"PC\user");
+        assert!(xml.contains("<LogonTrigger>"));
+        assert!(xml.contains(r"<UserId>PC\user</UserId>"));
+        assert!(xml.contains("<RunLevel>HighestAvailable</RunLevel>"));
+        assert!(xml.contains("<Arguments>--startup</Arguments>"));
+        assert!(xml.contains("<Priority>0</Priority>"));
+        assert!(xml.contains("<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>"));
+    }
+
+    #[test]
+    fn startup_task_xml_escapes_the_exe_path() {
+        let xml = startup_task_xml(r"C:\A&B\CapsLang.exe", "user");
+        assert!(xml.contains(r"<Command>C:\A&amp;B\CapsLang.exe</Command>"));
+    }
+
+    #[test]
+    fn startup_argument_is_detected_only_when_present() {
+        let with = vec!["CapsLang.exe".to_string(), "--startup".to_string()];
+        let without = vec!["CapsLang.exe".to_string()];
+        assert!(has_startup_argument(&with));
+        assert!(!has_startup_argument(&without));
     }
 
     #[test]

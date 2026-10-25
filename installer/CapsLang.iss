@@ -1,10 +1,11 @@
 #define MyAppName "CapsLang"
 #ifndef MyAppVersion
-#define MyAppVersion "1.0.3"
+#define MyAppVersion "1.0.4"
 #endif
 #define MyAppPublisher "NakornCode"
 #define MyAppExeName "CapsLang.exe"
 #define MyTaskPath "NakornCode\CapsLang"
+#define MyStartupTaskPath "NakornCode\CapsLang Startup"
 
 [Setup]
 AppId={{A8C2E4F1-9B3D-4E6A-8F01-2C5D7E9A1B30}
@@ -50,3 +51,4 @@ Filename: "{app}\{#MyAppExeName}"; Description: "Launch {#MyAppName}"; Flags: no
 
 [UninstallRun]
 Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""{#MyTaskPath}"" /F"; Flags: runhidden; RunOnceId: "RemoveCapsLangTask"
+Filename: "{sys}\schtasks.exe"; Parameters: "/Delete /TN ""{#MyStartupTaskPath}"" /F"; Flags: runhidden; RunOnceId: "RemoveCapsLangStartupTask"

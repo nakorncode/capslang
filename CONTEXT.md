@@ -20,9 +20,13 @@ _Avoid_: relaunch, Run as administrator (for this step)
 Running CapsLang as administrator so the remap still works when an elevated window is focused.
 _Avoid_: admin mode (as a product mode)
 
-**High priority**:
+**High priority startup**:
+An option under Launch on startup that makes CapsLang start first at sign-in, elevated, before other startup apps. It turns Launch on startup on.
+_Avoid_: Realtime, faster startup as the menu name (the startup timing is this option)
+
+**Process priority**:
 Windows High process priority for the running CapsLang process, set once it is up.
-_Avoid_: Realtime, faster startup (startup timing is Launch on startup)
+_Avoid_: High priority (for this), Realtime
 
 **Single instance**:
 At most one CapsLang process. A second start is a Handoff or a quiet exit, not a second remap.
