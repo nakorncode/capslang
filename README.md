@@ -33,8 +33,10 @@ Language switching uses `WM_INPUTLANGCHANGEREQUEST` on the foreground window. Ca
 Windows blocks low-level keyboard hooks from a normal process when an elevated window is focused. CapsLang therefore runs as administrator.
 
 1. First launch asks for UAC once.
-2. CapsLang writes a current-user Run key so Explorer starts it after logon — including Shutdown+power-on (Fast Startup).
+2. CapsLang writes a current-user Run key so Explorer starts it after logon — including Shutdown+power-on (Fast Startup). High priority startup adds an elevated logon task (`NakornCode\CapsLang Startup`) that starts it at sign-in instead.
 3. It also registers an on-demand elevated task (`NakornCode\CapsLang`). Later double-clicks use that task so Windows does not ask for UAC again.
+
+High priority startup starts CapsLang elevated at sign-in, with no UAC prompt and without depending on Explorer's Run key. The Run-key path works differently: Explorer starts an unelevated CapsLang, which hands off to the elevated instance and exits. Windows does not guarantee CapsLang is the first process.
 
 CapsLang runs at **High** process priority so the CapsLock remap stays responsive.
 
@@ -44,7 +46,7 @@ Defaults: remap **Enabled**, **Launch on startup**, and elevated task registrati
 
 - **Enabled** — remap on/off
 - **Launch on startup** — start CapsLang when the user session is available
-- **High priority startup** — start CapsLang at the beginning of sign-in, before other startup apps (turns Launch on startup on)
+- **High priority startup** — start CapsLang at sign-in from an elevated logon task instead of the Run key (turns Launch on startup on)
 - **Help** — short overview
 - **Exit** — quit
 
@@ -52,9 +54,15 @@ Settings file: `%LOCALAPPDATA%\CapsLang\settings.json`
 
 ### High priority startup
 
-Launch on startup uses the Run key, which Explorer starts after the desktop loads. High priority startup adds an elevated task for your user, `NakornCode\CapsLang Startup`, that starts CapsLang at sign-in instead. The keyboard hook starts right away, and the tray appears once the taskbar exists. Turning it off removes that task and returns to the Run key.
+Launch on startup uses the Run key, which Explorer starts after the desktop loads. High priority startup adds an elevated task for your user, `NakornCode\CapsLang Startup`, that starts CapsLang at sign-in instead.
 
-To check after a sign-in whether CapsLang was first:
+The task guarantees two things: CapsLang starts elevated with no UAC prompt, and the start does not depend on Explorer's Run key. It does not guarantee CapsLang is the first process — Windows decides when a logon task runs relative to the rest of the session.
+
+Measured on the author's Windows 11 machine: CapsLang started #21 of 73 user-session processes, about 19 s after boot (from the boot time and the first log line), behind `explorer.exe`, `SearchHost` and `StartMenuExperienceHost`.
+
+Once the elevated CapsLang is running, the keyboard hook is installed before startup registration, so the remap does not wait on registration; the measured gap from process start to the `register` log line was 0.14-3.59 s at logon. The tray appears once the taskbar exists. Turning it off removes that task and returns to the Run key.
+
+To measure your own machine after a sign-in:
 
 ```bash
 powershell -ExecutionPolicy Bypass -File scripts/check-startup-order.ps1

@@ -21,8 +21,8 @@ Running CapsLang as administrator so the remap still works when an elevated wind
 _Avoid_: admin mode (as a product mode)
 
 **High priority startup**:
-An option under Launch on startup that makes CapsLang start first at sign-in, elevated, before other startup apps. It turns Launch on startup on.
-_Avoid_: Realtime, faster startup as the menu name (the startup timing is this option)
+An option under Launch on startup that starts CapsLang at sign-in from an elevated logon task instead of the Run key: elevated, no UAC prompt, and independent of Explorer. Windows does not guarantee it a position among user processes. It turns Launch on startup on.
+_Avoid_: Realtime, faster startup as the menu name (the startup timing is this option), first app (Windows decides the order)
 
 **Process priority**:
 Windows High process priority for the running CapsLang process, set once it is up.
@@ -33,5 +33,5 @@ At most one CapsLang process. A second start is a Handoff or a quiet exit, not a
 _Avoid_: mutex
 
 **Diagnostic log**:
-The always-on append-only file next to settings that records Launch on startup and Handoff.
+The always-on append-only file next to settings that records Launch on startup, Handoff, and hook installation (`result`, `error`).
 _Avoid_: Event Log, debug output, trace

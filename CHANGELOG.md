@@ -1,5 +1,17 @@
 # Changelog
 
+## 1.0.5
+
+### Added
+- `hook result=ok|err` diagnostic event, so a hook that fails to install is visible in the log.
+
+### Changed
+- Once the elevated CapsLang is running, the keyboard hook is installed before startup registration, so the remap does not wait on registration; the measured gap from process start to the `register` log line was 0.14-3.59 s at logon.
+- CI now gates on `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings`.
+
+### Fixed
+- Docs only: README no longer claims CapsLang starts before other startup apps; the measured sign-in position is what the script reports. The 1.0.4 entry above made that claim wrongly, and README plus this entry supersede it.
+
 ## 1.0.4
 
 ### Added
