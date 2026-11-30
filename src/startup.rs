@@ -1,5 +1,6 @@
 use std::os::windows::process::CommandExt;
-use std::process::Command;
+use std::process::{self, Command};
+use std::sync::atomic::{AtomicU32, Ordering};
 use std::{env, fs, path::PathBuf};
 
 use windows::core::PCWSTR;
@@ -86,7 +87,7 @@ pub fn startup_task_xml(exe_path: &str, user_id: &str) -> String {
 <Task version="1.2" xmlns="http://schemas.microsoft.com/windows/2004/02/mit/task">
   <RegistrationInfo>
     <Author>NakornCode</Author>
-    <Description>Start CapsLang first at sign-in, elevated, so CapsLock works as soon as the session is up.</Description>
+    <Description>Start CapsLang at this user's sign-in, elevated, without depending on the Run key.</Description>
   </RegistrationInfo>
   <Triggers>
     <LogonTrigger>
@@ -180,11 +181,14 @@ fn register_handoff_task(exe: &str) -> Result<(), String> {
 }
 
 fn register_startup_task(exe: &str) -> Result<(), String> {
-    create_task(STARTUP_TASK_NAME, &startup_task_xml(exe, &current_user_id()))
+    create_task(
+        STARTUP_TASK_NAME,
+        &startup_task_xml(exe, &current_user_id()),
+    )
 }
 
 fn create_task(name: &str, xml: &str) -> Result<(), String> {
-    let path = env::temp_dir().join("CapsLang-task.xml");
+    let path = task_file_path();
     write_utf16_le(&path, xml).map_err(|e| e.to_string())?;
 
     let status = Command::new("schtasks")
@@ -201,6 +205,13 @@ fn create_task(name: &str, xml: &str) -> Result<(), String> {
     } else {
         Err(format!("schtasks /Create {name} failed with {status}"))
     }
+}
+
+/// A task file no other caller can be writing, so a menu toggle cannot clobber a registration.
+fn task_file_path() -> PathBuf {
+    static SEQUENCE: AtomicU32 = AtomicU32::new(0);
+    let sequence = SEQUENCE.fetch_add(1, Ordering::Relaxed);
+    env::temp_dir().join(format!("CapsLang-task-{}-{sequence}.xml", process::id()))
 }
 
 fn delete_startup_task() -> Result<(), String> {
@@ -278,7 +289,7 @@ fn decode_task_xml(bytes: &[u8]) -> Option<String> {
 
 fn looks_like_utf16_le(bytes: &[u8]) -> bool {
     bytes.starts_with(&[0xFF, 0xFE])
-        || (bytes.len() >= 4 && bytes.len() % 2 == 0 && bytes[1] == 0 && bytes[3] == 0)
+        || (bytes.len() >= 4 && bytes.len().is_multiple_of(2) && bytes[1] == 0 && bytes[3] == 0)
 }
 
 fn decode_utf16_le(bytes: &[u8]) -> Option<String> {
@@ -287,12 +298,13 @@ fn decode_utf16_le(bytes: &[u8]) -> Option<String> {
     } else {
         bytes
     };
-    if data.len() % 2 != 0 {
+    let (chunks, remainder) = data.as_chunks::<2>();
+    if !remainder.is_empty() {
         return None;
     }
-    let units: Vec<u16> = data
-        .chunks_exact(2)
-        .map(|chunk| u16::from_le_bytes([chunk[0], chunk[1]]))
+    let units: Vec<u16> = chunks
+        .iter()
+        .map(|chunk| u16::from_le_bytes(*chunk))
         .collect();
     String::from_utf16(&units).ok()
 }
@@ -497,6 +509,7 @@ mod tests {
         assert!(xml.contains("<Arguments>--startup</Arguments>"));
         assert!(xml.contains("<Priority>0</Priority>"));
         assert!(xml.contains("<ExecutionTimeLimit>PT0S</ExecutionTimeLimit>"));
+        assert!(!xml.contains("Start CapsLang first"));
     }
 
     #[test]

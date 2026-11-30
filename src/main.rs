@@ -19,6 +19,7 @@ use crate::startup::{
 };
 use crate::tray_app::run_tray;
 use std::env;
+use std::thread;
 use windows::core::PCWSTR;
 use windows::Win32::UI::WindowsAndMessaging::{MessageBoxW, MB_ICONINFORMATION, MB_OK};
 
@@ -57,6 +58,26 @@ fn main() {
     remove_legacy_startup_shortcut();
     let startup_on = first_run || is_startup_enabled();
     let high_priority_on = is_high_priority_startup_enabled();
+
+    // Detection runs before the hook exists, so its schtasks calls cannot stall it.
+    hook::install(settings.enabled);
+    // Registration stays off this thread: schtasks blocks for seconds and this thread owns the hook.
+    let _ = thread::spawn(move || register(startup_on, high_priority_on));
+
+    if first_run {
+        let _ = settings.save();
+    }
+
+    if let Err(error) = run_tray(settings.enabled, startup_on, high_priority_on, startup_mode) {
+        let message = format!("Failed to start tray icon:\n{error}");
+        diag::write("tray", &[("result", "err"), ("error", &message)]);
+        show_message("CapsLang", &message);
+        diag::write("exit", &[("reason", "tray")]);
+    }
+}
+
+/// Registers startup off the thread that owns the keyboard hook, and logs the outcome.
+fn register(startup_on: bool, high_priority_on: bool) {
     match ensure_registered(startup_on, high_priority_on) {
         Ok(()) => diag::write(
             "register",
@@ -75,17 +96,6 @@ fn main() {
                 ("error", &error),
             ],
         ),
-    }
-
-    if first_run {
-        let _ = settings.save();
-    }
-
-    if let Err(error) = run_tray(settings.enabled, startup_on, high_priority_on, startup_mode) {
-        let message = format!("Failed to start tray icon:\n{error}");
-        diag::write("tray", &[("result", "err"), ("error", &message)]);
-        show_message("CapsLang", &message);
-        diag::write("exit", &[("reason", "tray")]);
     }
 }
 
@@ -115,8 +125,9 @@ pub(crate) fn help_text() -> &'static str {
      administrator windows. The first launch asks for UAC once. After\r\n\
      that, Windows starts CapsLang at logon (including Shutdown+power-on)\r\n\
      and an elevated task lets later launches skip the UAC prompt.\r\n\r\n\
-     High priority startup starts CapsLang at the start of sign-in,\r\n\
-     before other startup apps, instead of after Explorer.\r\n\r\n\
+     High priority startup starts CapsLang at sign-in from an elevated\r\n\
+     logon task instead of the Run key, with no UAC prompt. Windows\r\n\
+     does not guarantee that it is the first process.\r\n\r\n\
      Tray menu: Enabled, Launch on startup, High priority startup, Help, Exit.\r\n\
      Diagnostic log: %LOCALAPPDATA%\\CapsLang\\capslang.log\r\n\r\n\
      Turn off any PowerToys CapsLock remap while CapsLang is running.\r\n\r\n\

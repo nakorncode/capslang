@@ -32,13 +32,14 @@ pub fn run_tray(
     startup_mode: bool,
 ) -> Result<(), Box<dyn std::error::Error>> {
     if startup_mode {
-        // The keyboard hook does not need the taskbar, so CapsLock works while Windows is still starting.
-        hook::install(enabled_on);
+        // main() already installed the hook, so CapsLock works while Windows is still starting.
         wait_for_shell();
     }
 
     let deadline = Instant::now() + TRAY_RETRY;
     let (tray_ui, enabled_item, startup_item, high_priority_item) = loop {
+        // Services the installed hook during the retry gap, before the message loop exists.
+        pump_pending_messages();
         match try_build_tray(enabled_on, startup_on, high_priority_on) {
             Ok(built) => break built,
             Err(error) if Instant::now() >= deadline => return Err(error),
@@ -48,9 +49,6 @@ pub fn run_tray(
     diag::write("tray", &[("result", "ok")]);
     let _tray = tray_ui;
 
-    if !startup_mode {
-        hook::install(enabled_on);
-    }
     hook::force_caps_lock_off();
 
     let running = AtomicBool::new(true);
@@ -201,7 +199,9 @@ fn wait_for_shell() {
 
 fn shell_ready() -> bool {
     let class = wide("Shell_TrayWnd");
-    unsafe { FindWindowW(PCWSTR(class.as_ptr()), PCWSTR::null()).is_ok_and(|hwnd| !hwnd.is_invalid()) }
+    unsafe {
+        FindWindowW(PCWSTR(class.as_ptr()), PCWSTR::null()).is_ok_and(|hwnd| !hwnd.is_invalid())
+    }
 }
 
 /// Keeps the low-level keyboard hook alive while the tray does not exist yet.

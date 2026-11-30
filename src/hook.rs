@@ -1,4 +1,5 @@
-use std::sync::atomic::{AtomicBool, Ordering};
+use crate::diag;
+use std::sync::atomic::{AtomicBool, AtomicIsize, Ordering};
 
 use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::System::Threading::{
@@ -19,16 +20,45 @@ const HKL_NEXT: isize = 1;
 const INPUTLANGCHANGE_FORWARD: usize = 2;
 
 static ENABLED: AtomicBool = AtomicBool::new(true);
+/// Handle of the last successful install, or 0. Windows can drop the hook later without notice.
+static HOOK: AtomicIsize = AtomicIsize::new(0);
 
+/// Installs the keyboard hook and logs the outcome. Call once, before anything slow.
 pub fn install(enabled: bool) {
     ENABLED.store(enabled, Ordering::Relaxed);
-    unsafe {
-        let _ = SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard_proc), None, 0);
+    install_hook();
+}
+
+/// Switches the remap on or off. Turning it on retries an install that failed earlier; a hook
+/// Windows removed on its own is not detected here.
+pub fn set_enabled(enabled: bool) {
+    ENABLED.store(enabled, Ordering::Relaxed);
+    if enabled && HOOK.load(Ordering::Relaxed) == 0 {
+        install_hook();
     }
 }
 
-pub fn set_enabled(enabled: bool) {
-    ENABLED.store(enabled, Ordering::Relaxed);
+fn install_hook() {
+    match unsafe { SetWindowsHookExW(WH_KEYBOARD_LL, Some(keyboard_proc), None, 0) } {
+        Ok(hook) => {
+            HOOK.store(hook.0 as isize, Ordering::Relaxed);
+            diag::write("hook", &[("result", "ok")]);
+        }
+        Err(error) => {
+            let code = win32_code(&error).to_string();
+            diag::write("hook", &[("result", "err"), ("error", &code)]);
+        }
+    }
+}
+
+/// `SetWindowsHookExW` reports failures as `HRESULT_FROM_WIN32`, so the low word is the Win32 code.
+fn win32_code(error: &windows::core::Error) -> u32 {
+    let code = error.code().0 as u32;
+    if code & 0xFFFF_0000 == 0x8007_0000 {
+        code & 0xFFFF
+    } else {
+        code
+    }
 }
 
 pub fn force_caps_lock_off() {
@@ -179,11 +209,85 @@ fn next_layout(thread_id: u32) -> Option<HKL> {
     if loaded <= 1 {
         return None;
     }
+    layouts.truncate(loaded as usize);
 
     let current = unsafe { GetKeyboardLayout(thread_id) };
+    next_layout_index(&layouts, current).map(|index| layouts[index])
+}
+
+/// Position of the layout after `current`, wrapping at the end, or None with nothing to cycle.
+fn next_layout_index(layouts: &[HKL], current: HKL) -> Option<usize> {
+    if layouts.len() <= 1 {
+        return None;
+    }
+
     let index = layouts
         .iter()
         .position(|layout| *layout == current)
         .unwrap_or(0);
-    Some(layouts[(index + 1) % loaded as usize])
+    Some((index + 1) % layouts.len())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::ptr;
+
+    fn hkl(id: usize) -> HKL {
+        HKL(ptr::without_provenance_mut(id))
+    }
+
+    #[test]
+    fn two_layouts_switch_to_the_second() {
+        let layouts = [hkl(1), hkl(2)];
+        assert_eq!(next_layout_index(&layouts, hkl(1)), Some(1));
+    }
+
+    #[test]
+    fn last_of_two_layouts_wraps_to_the_first() {
+        let layouts = [hkl(1), hkl(2)];
+        assert_eq!(next_layout_index(&layouts, hkl(2)), Some(0));
+    }
+
+    #[test]
+    fn unknown_current_layout_starts_from_the_second() {
+        let layouts = [hkl(1), hkl(2), hkl(3)];
+        assert_eq!(next_layout_index(&layouts, hkl(9)), Some(1));
+    }
+
+    #[test]
+    fn middle_of_three_layouts_switches_to_the_third() {
+        let layouts = [hkl(1), hkl(2), hkl(3)];
+        assert_eq!(next_layout_index(&layouts, hkl(2)), Some(2));
+    }
+
+    #[test]
+    fn last_of_three_layouts_wraps_to_the_first() {
+        let layouts = [hkl(1), hkl(2), hkl(3)];
+        assert_eq!(next_layout_index(&layouts, hkl(3)), Some(0));
+    }
+
+    #[test]
+    fn win32_error_code_is_the_low_word_of_the_hresult() {
+        let error = windows::core::Error::from_hresult(windows::core::HRESULT(
+            (0x8007_0000u32 | 1428) as i32,
+        ));
+        assert_eq!(win32_code(&error), 1428);
+    }
+
+    #[test]
+    fn plain_error_code_is_passed_through() {
+        let error = windows::core::Error::from_hresult(windows::core::HRESULT(5));
+        assert_eq!(win32_code(&error), 5);
+    }
+
+    #[test]
+    fn one_layout_has_nothing_to_switch_to() {
+        assert_eq!(next_layout_index(&[hkl(1)], hkl(1)), None);
+    }
+
+    #[test]
+    fn no_layouts_has_nothing_to_switch_to() {
+        assert_eq!(next_layout_index(&[], HKL::default()), None);
+    }
 }
