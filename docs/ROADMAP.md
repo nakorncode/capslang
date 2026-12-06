@@ -2,7 +2,7 @@
 
 Optional notes on what may come next. Status is written by `node .loom/validate.mjs roadmap`.
 
-Highest id used: R7
+Highest id used: R8
 
 ## Core
 
@@ -19,6 +19,7 @@ Highest id used: R7
 |---|---|---|---|
 | R5 | README.md with usage details | 20261206-2155-readme | done |
 | R6 | CI that builds a Windows installer | 20261206-2157-windows-installer-ci | done |
+| R8 | Add an MIT license file and name it in README.md and the Cargo manifest | none | not started |
 | R7 | Prepare the push to nakorncode/capslang as v1.0.0 with a downloadable release page linked from README.md | none | not started |
 
 ## Notes
