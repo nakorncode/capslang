@@ -18,7 +18,7 @@ Highest id used: R7
 | ID | Item | Work | Status |
 |---|---|---|---|
 | R5 | README.md with usage details | 20261206-2155-readme | done |
-| R6 | CI that builds a Windows installer | 20261206-2157-windows-installer-ci | in progress |
+| R6 | CI that builds a Windows installer | 20261206-2157-windows-installer-ci | done |
 | R7 | Prepare the push to nakorncode/capslang as v1.0.0 with a downloadable release page linked from README.md | none | not started |
 
 ## Notes

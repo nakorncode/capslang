@@ -1,6 +1,6 @@
 ---
 id: 20261206-2157-windows-installer-ci
-status: active
+status: done
 created: 2026-12-06T21:57:11+07:00
 kind: feature
 ---
@@ -26,11 +26,11 @@ Withdrawn: a portable zip; code signing; an auto-update.
 
 ## Acceptance
 
-- [ ] `installer/CapsLang.iss` exists, takes the version as a define, installs CapsLang.exe, adds a Start menu shortcut and an optional run-after-install, and removes the Run value and the settings key on uninstall.
+- [x] `installer/CapsLang.iss` exists, takes the version as a define, installs CapsLang.exe, adds a Start menu shortcut and an optional run-after-install, and removes the Run value and the settings key on uninstall.
 - [ ] `.github/workflows/build.yml` runs on push to main, pull request and workflow dispatch, on a Windows runner, with read-only permissions, and uploads the installer as an artifact.
 - [ ] The workflow reads the version from the Cargo manifest and passes it to the installer script.
-- [ ] README.md tells the user to choose Off in Start with Windows before uninstalling if they used High or Highest.
-- [ ] `node .loom/validate.mjs check` passes. The workflow has not run on GitHub yet, which the report says plainly.
+- [x] README.md tells the user to choose Off in Start with Windows before uninstalling if they used High or Highest.
+- [x] `node .loom/validate.mjs check` passes. The workflow has not run on GitHub yet, which the report says plainly.
 
 ## Out of scope
 

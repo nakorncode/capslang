@@ -4,6 +4,7 @@
 
 ## Finished
 
+- [CI that builds a Windows installer](20261206-2157-windows-installer-ci/report.md)
 - [README with usage details](20261206-2155-readme/report.md)
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md)
 - [Shift, Ctrl or Alt plus CapsLock keeps the original CapsLock action](20261206-2147-modifier-capslock-passthrough/report.md)
@@ -12,6 +13,8 @@
 
 ## Needs a person
 
+- [CI that builds a Windows installer](20261206-2157-windows-installer-ci/report.md): Workflow triggers, runner, permissions, artifact upload
+- [CI that builds a Windows installer](20261206-2157-windows-installer-ci/report.md): Workflow reads the version and passes it to the script
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md): Menu shows the Start with Windows submenu, one level marked
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md): Low writes the Run value, Off removes it
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md): High and Highest create the task; XML has run level, priority, no limit, no battery stop
@@ -27,6 +30,8 @@
 
 ## Proposed decisions
 
+- [CI that builds a Windows installer](20261206-2157-windows-installer-ci/spec.md): D2 The installer is per-user: it installs under the user's program folder, needs no administrator rights, adds a Start menu shortcut and offers to start the program at the end
+- [CI that builds a Windows installer](20261206-2157-windows-installer-ci/spec.md): D6 The uninstaller does not delete a scheduled task made by the High or Highest levels, because that needs administrator rights; the README tells users to choose Off first
 - [README with usage details](20261206-2155-readme/spec.md): D5 No license file is added by this item, so the README says nothing about a license
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/spec.md): D2 Low starts the program from the current user's Run key, which Windows reads after the desktop appears; it needs no extra rights and runs at normal priority
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/spec.md): D3 High creates a scheduled task that starts at sign-in with the user's normal rights and a task priority above normal
