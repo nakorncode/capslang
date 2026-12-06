@@ -1,0 +1,6 @@
+$ node .loom/validate.mjs check
+loom: documents ok
+exit 0
+$ cargo test
+test result: ok. 19 passed; 0 failed
+exit 0

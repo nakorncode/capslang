@@ -4,6 +4,7 @@
 
 ## Finished
 
+- [Prepare version 1.0.0 and its release page](20261206-2237-release-1-0-0/report.md)
 - [CapsLang logo as the program icon](20261206-2231-program-icon/report.md)
 - [Clearer submenu for Shift, Ctrl and Alt with CapsLock](20261206-2216-modifier-submenu/report.md)
 - [MIT license](20261206-2207-mit-license/report.md)
@@ -16,6 +17,8 @@
 
 ## Needs a person
 
+- [Prepare version 1.0.0 and its release page](20261206-2237-release-1-0-0/report.md): release.yml triggers on v plus three numbers, contents write only, checks tag against version, builds installer, creates release with installer
+- [Prepare version 1.0.0 and its release page](20261206-2237-release-1-0-0/report.md): Report lists the owner's commands and Actions checks
 - [CapsLang logo as the program icon](20261206-2231-program-icon/report.md): The built executable shows the logo as its file icon
 - [CapsLang logo as the program icon](20261206-2231-program-icon/report.md): The tray icon is the logo, sharp at the small size
 - [Clearer submenu for Shift, Ctrl and Alt with CapsLock](20261206-2216-modifier-submenu/report.md): Tray menu shows the submenu with three checkable entries, check marks matching saved choices
@@ -37,7 +40,7 @@
 
 ## Proposed decisions
 
-None.
+- [Prepare version 1.0.0 and its release page](20261206-2237-release-1-0-0/spec.md): D6 The release is not marked as a pre-release, because the owner asked for version 1.0.0
 
 ## Set aside
 

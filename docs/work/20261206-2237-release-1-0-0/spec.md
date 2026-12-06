@@ -1,6 +1,6 @@
 ---
 id: 20261206-2237-release-1-0-0
-status: active
+status: done
 created: 2026-12-06T22:37:05+07:00
 kind: feature
 ---
@@ -26,11 +26,11 @@ Withdrawn: a changelog file; signing the installer; publishing from a local mach
 
 ## Acceptance
 
-- [ ] Cargo.toml and Cargo.lock show version 1.0.0 and `cargo build --release` and `cargo test` pass.
+- [x] Cargo.toml and Cargo.lock show version 1.0.0 and `cargo build --release` and `cargo test` pass.
 - [ ] .github/workflows/release.yml triggers on tags matching v followed by three numbers, grants contents write only, checks that the tag matches the package version, builds the installer, and creates the release with the installer file attached.
-- [ ] README.md still links to https://github.com/nakorncode/capslang/releases/latest.
+- [x] README.md still links to https://github.com/nakorncode/capslang/releases/latest.
 - [ ] The report lists the exact commands the owner runs to add the remote, push main and push the tag v1.0.0, and the checks to make on the Actions page afterwards.
-- [ ] `node .loom/validate.mjs check` passes.
+- [x] `node .loom/validate.mjs check` passes.
 
 ## Out of scope
 
