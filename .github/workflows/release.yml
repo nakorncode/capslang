@@ -13,10 +13,12 @@ jobs:
       - name: Read version
         id: version
         shell: pwsh
+        env:
+          TAG_NAME: ${{ github.ref_name }}
         run: |
           $line = Select-String -Path Cargo.toml -Pattern '^version\s*=\s*"([^"]+)"' | Select-Object -First 1
           $version = $line.Matches[0].Groups[1].Value
-          $tag = "${{ github.ref_name }}"
+          $tag = $env:TAG_NAME
           if ($tag -ne "v$version") {
             Write-Error "Tag $tag does not match the package version $version."
             exit 1
@@ -38,5 +40,7 @@ jobs:
         shell: pwsh
         env:
           GH_TOKEN: ${{ github.token }}
+          TAG_NAME: ${{ github.ref_name }}
+          VERSION: ${{ steps.version.outputs.value }}
         run: |
-          gh release create "${{ github.ref_name }}" "artifacts/CapsLang-Setup-${{ steps.version.outputs.value }}-win-x64.exe" --title "CapsLang ${{ steps.version.outputs.value }}" --generate-notes
+          gh release create $env:TAG_NAME "artifacts/CapsLang-Setup-$env:VERSION-win-x64.exe" --title "CapsLang $env:VERSION" --generate-notes
