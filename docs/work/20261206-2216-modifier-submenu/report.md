@@ -24,7 +24,7 @@ The three tray entries about Shift, Ctrl and Alt with CapsLock are now one subme
 | Choosing an entry flips its check and takes effect at once; several can be checked | person | Code read: the toggle path is unchanged. A person must click entries and test CapsLock with the keys. |
 | Saved value names and defaults unchanged | read | The diff only changes menu text; the names ShiftCapsLock, CtrlCapsLock and AltCapsLock are untouched. |
 | README.md uses the same title and entry names and explains them plainly | read | The README names "Use real Caps Lock with" and the three entries, and explains them. |
-| `cargo build --release` and `cargo test` pass, exe under 300 KB | ran | task 01 evidence for the build; this review ran cargo test (19 passed) and the build; CapsLang.exe is 219136 bytes. |
+| `cargo build --release` and `cargo test` pass, exe under 300 KB | ran | evidence/task-01.md evidence for the build; this review ran cargo test (19 passed) and the build; CapsLang.exe is 219136 bytes. |
 
 ## Unsure choices
 
