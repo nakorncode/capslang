@@ -23,6 +23,7 @@ WizardStyle=modern
 OutputDir=..\artifacts
 OutputBaseFilename=CapsLang-Setup-{#MyAppVersion}-win-x64
 UninstallDisplayIcon={app}\CapsLang.exe
+SetupIconFile=..\assets\capslang.ico
 
 [Files]
 Source: "..\target\release\CapsLang.exe"; DestDir: "{app}"; Flags: ignoreversion

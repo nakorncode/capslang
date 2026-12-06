@@ -10,10 +10,11 @@ use windows_sys::Win32::UI::Shell::{
 };
 use windows_sys::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DispatchMessageW,
-    GetCursorPos, GetMessageW, LoadIconW, PostMessageW, PostQuitMessage, RegisterClassW,
-    RegisterWindowMessageW, SetForegroundWindow, TrackPopupMenu, TranslateMessage, IDI_APPLICATION,
-    MF_CHECKED, MF_POPUP, MF_STRING, MSG, TPM_RIGHTBUTTON, WM_APP, WM_COMMAND, WM_CONTEXTMENU,
-    WM_NULL, WM_RBUTTONUP, WNDCLASSW,
+    GetCursorPos, GetMessageW, GetSystemMetrics, HICON, LoadIconW, LoadImageW, PostMessageW,
+    PostQuitMessage, RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, TrackPopupMenu,
+    TranslateMessage, IDI_APPLICATION, IMAGE_ICON, LR_DEFAULTCOLOR, MF_CHECKED, MF_POPUP, MF_STRING,
+    MSG, SM_CXSMICON, SM_CYSMICON, TPM_RIGHTBUTTON, WM_APP, WM_COMMAND, WM_CONTEXTMENU, WM_NULL,
+    WM_RBUTTONUP, WNDCLASSW,
 };
 
 /// Callback message the notification-area icon sends to the hidden window.
@@ -157,11 +158,29 @@ unsafe fn icon_data(hwnd: HWND) -> NOTIFYICONDATAW {
     data.uID = 1;
     data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
     data.uCallbackMessage = WM_TRAY;
-    data.hIcon = LoadIconW(null_mut(), IDI_APPLICATION);
+    data.hIcon = load_icon();
     for (slot, unit) in data.szTip.iter_mut().zip("CapsLang".encode_utf16()) {
         *slot = unit;
     }
     data
+}
+
+/// Loads the logo embedded as icon resource 1 at the small icon size, or the stock icon when that fails.
+unsafe fn load_icon() -> HICON {
+    let instance = GetModuleHandleW(null_mut());
+    let icon = LoadImageW(
+        instance,
+        1usize as *const u16,
+        IMAGE_ICON,
+        GetSystemMetrics(SM_CXSMICON),
+        GetSystemMetrics(SM_CYSMICON),
+        LR_DEFAULTCOLOR,
+    );
+    if icon.is_null() {
+        LoadIconW(null_mut(), IDI_APPLICATION)
+    } else {
+        icon as HICON
+    }
 }
 
 /// Encodes a string as a null-terminated UTF-16 buffer for Win32 calls.
