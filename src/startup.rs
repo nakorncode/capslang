@@ -1,3 +1,5 @@
+use std::io::Write;
+use std::os::windows::fs::OpenOptionsExt;
 use std::os::windows::process::CommandExt;
 use std::path::PathBuf;
 use std::process::{Command, Stdio};
@@ -15,6 +17,9 @@ use windows_sys::Win32::UI::WindowsAndMessaging::SW_HIDE;
 
 /// Process creation flag that keeps a console window from opening.
 const CREATE_NO_WINDOW: u32 = 0x0800_0000;
+
+/// Share mode that lets others read a file but not write or delete it.
+const FILE_SHARE_READ: u32 = 1;
 
 /// Run key under HKEY_CURRENT_USER that Windows reads at sign-in.
 const RUN_SUBKEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
@@ -102,7 +107,7 @@ pub fn delete_args() -> String {
 }
 
 /// Writes the Run key value that starts `exe` at sign-in.
-pub fn set_run_key(exe: &str) {
+pub fn set_run_key(exe: &str) -> bool {
     let subkey = wide(RUN_SUBKEY);
     let value_name = wide(NAME);
     let data = wide(&format!("\"{exe}\""));
@@ -121,10 +126,10 @@ pub fn set_run_key(exe: &str) {
         )
     };
     if status != 0 {
-        return;
+        return false;
     }
     unsafe {
-        RegSetValueExW(
+        let status = RegSetValueExW(
             key,
             value_name.as_ptr(),
             0,
@@ -133,6 +138,7 @@ pub fn set_run_key(exe: &str) {
             (data.len() * 2) as u32,
         );
         RegCloseKey(key);
+        status == 0
     }
 }
 
@@ -164,7 +170,9 @@ pub fn apply(level: Level) -> bool {
             remove_task()
         }
         Level::Low => {
-            set_run_key(&exe);
+            if !set_run_key(&exe) {
+                return false;
+            }
             if remove_task() {
                 true
             } else {
@@ -216,13 +224,35 @@ fn create_task(level: Level, exe: &str) -> bool {
         .chain(xml.encode_utf16())
         .flat_map(|unit| unit.to_le_bytes())
         .collect();
-    let path: PathBuf = std::env::temp_dir().join("CapsLang-startup.xml");
-    if std::fs::write(&path, bytes).is_err() {
-        return false;
-    }
-    let ok = run_elevated(&create_args(&path.to_string_lossy()));
+    let path: PathBuf =
+        std::env::temp_dir().join(format!("CapsLang-startup-{}.xml", std::process::id()));
+    let _ = std::fs::remove_file(&path);
+    let written = std::fs::OpenOptions::new()
+        .write(true)
+        .create_new(true)
+        .open(&path)
+        .and_then(|mut file| file.write_all(&bytes));
+    // Reopen read-only with write and delete sharing denied and compare the content, so no
+    // other process can swap the XML between this check and the elevated read.
+    let guard = std::fs::OpenOptions::new()
+        .read(true)
+        .share_mode(FILE_SHARE_READ)
+        .open(&path);
+    let intact = match guard {
+        Ok(ref file) => written.is_ok() && read_all(file).as_deref() == Some(&bytes[..]),
+        Err(_) => false,
+    };
+    let ok = intact && run_elevated(&create_args(&path.to_string_lossy()));
+    drop(guard);
     let _ = std::fs::remove_file(&path);
     ok
+}
+
+/// Reads a whole file through an open handle.
+fn read_all(mut file: &std::fs::File) -> Option<Vec<u8>> {
+    let mut data = Vec::new();
+    std::io::Read::read_to_end(&mut file, &mut data).ok()?;
+    Some(data)
 }
 
 /// Runs schtasks.exe with the run-as verb in a hidden window and waits for its exit code.
