@@ -23,8 +23,8 @@ The tray menu now has an Enabled entry above Exit. Unchecking it makes CapsLock 
 | Menu shows Enabled with a check mark, choosing it toggles the check mark | person | Read: `show_menu` adds MF_CHECKED from `keyboard::is_enabled()` and `WM_COMMAND` flips it; a person must open the tray menu and toggle it. |
 | While disabled, CapsLock toggles capital letters as normal | person | Read: the hook skips all handling when the flag is false; a person must press CapsLock while disabled. |
 | After choosing Disabled and restarting, it starts disabled; no saved value starts enabled | person | Read: `main` calls `settings::get("Enabled", 1)` and the toggle calls `settings::set`; a person must restart the program after disabling it. |
-| `cargo test` passes, including a settings round trip and a missing-name default | ran | task 01 |
-| `cargo build --release` succeeds and the exe is under 300 KB | ran | task 01 |
+| `cargo test` passes, including a settings round trip and a missing-name default | ran | evidence/task-01.md |
+| `cargo build --release` succeeds and the exe is under 300 KB | ran | evidence/task-01.md |
 
 ## Unsure choices
 
