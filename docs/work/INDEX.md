@@ -4,12 +4,18 @@
 
 ## Finished
 
+- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md)
 - [Shift, Ctrl or Alt plus CapsLock keeps the original CapsLock action](20261206-2147-modifier-capslock-passthrough/report.md)
 - [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md)
 - [CapsLock changes the input language](20261206-2139-capslock-language-switch/report.md)
 
 ## Needs a person
 
+- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md): Menu shows the Start with Windows submenu, one level marked
+- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md): Low writes the Run value, Off removes it
+- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md): High and Highest create the task; XML has run level, priority, no limit, no battery stop
+- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md): Switching leaves one entry; cancel keeps the old choice
+- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md): After sign-out and in, the program runs at each level
 - [Shift, Ctrl or Alt plus CapsLock keeps the original CapsLock action](20261206-2147-modifier-capslock-passthrough/report.md): Held checked key plus CapsLock toggles capital letters, otherwise the language changes
 - [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md): Menu shows Enabled with a check mark, choosing it toggles the check mark
 - [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md): While disabled, CapsLock toggles capital letters as normal
@@ -20,6 +26,9 @@
 
 ## Proposed decisions
 
+- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/spec.md): D2 Low starts the program from the current user's Run key, which Windows reads after the desktop appears; it needs no extra rights and runs at normal priority
+- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/spec.md): D3 High creates a scheduled task that starts at sign-in with the user's normal rights and a task priority above normal
+- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/spec.md): D4 Highest creates a scheduled task that starts at sign-in with the highest run level and the task priority class High
 - [Shift, Ctrl or Alt plus CapsLock keeps the original CapsLock action](20261206-2147-modifier-capslock-passthrough/spec.md): D4 All three keys are checked by default
 
 ## Set aside

@@ -1,6 +1,6 @@
 ---
 id: 20261206-2150-startup-priority-menu
-status: active
+status: done
 created: 2026-12-06T21:50:13+07:00
 kind: feature
 ---
@@ -33,7 +33,7 @@ Withdrawn: a Windows service manager service; the startup folder shortcut; setti
 - [ ] High and Highest create a scheduled task named CapsLang with a sign-in trigger; the task XML has the right run level and priority, no execution time limit and no battery stop (checked by test); creating it asks for one elevation prompt.
 - [ ] Switching between levels leaves exactly one startup entry; cancelling the prompt keeps the old choice (checked by hand).
 - [ ] After signing out and in, the program is running at each level (checked by hand).
-- [ ] `cargo test` passes including the builder tests, and `cargo build --release` stays under 300 KB.
+- [x] `cargo test` passes including the builder tests, and `cargo build --release` stays under 300 KB.
 
 ## Out of scope
 

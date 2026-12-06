@@ -1,0 +1,3 @@
+cargo test: 19 passed, 0 failed
+cargo build --release: ok, CapsLang.exe 219136 bytes (under 300 KB)
+node .loom/validate.mjs check: documents ok
