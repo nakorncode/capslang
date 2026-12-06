@@ -37,6 +37,8 @@ Right-click the tray icon to see the settings. Every choice is saved for the cur
 
 Choosing High or Highest, or switching away from them, shows one Windows permission prompt, because creating or removing a scheduled task needs administrator rights. If you cancel the prompt, your previous choice stays. Only one startup entry exists at a time.
 
+Before uninstalling, choose **Off** if you used High or Highest. The uninstaller runs without administrator rights, so it cannot remove the scheduled task itself.
+
 ## Build from source
 
 You need a Rust toolchain for Windows.

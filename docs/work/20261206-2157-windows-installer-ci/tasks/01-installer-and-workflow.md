@@ -1,8 +1,8 @@
 ---
 id: 01
-status: open
+status: done
 blocked_by: []
-owns: [installer/CapsLang.iss, .github/workflows/build.yml, README.md]
+owns: [installer/CapsLang.iss, .github/workflows/build.yml, README.md, .gitignore]
 verify: none
 test_first: false
 ---
@@ -15,13 +15,15 @@ Pushing to main builds CapsLang-Setup-VERSION-win-x64.exe on GitHub and uploads 
 
 ## Acceptance
 
-- [ ] installer/CapsLang.iss is complete as described in the spec.
-- [ ] .github/workflows/build.yml is complete as described in the spec.
-- [ ] README.md has the note about choosing Off before uninstalling.
+- [x] installer/CapsLang.iss is complete as described in the spec.
+- [x] .github/workflows/build.yml is complete as described in the spec.
+- [x] README.md has the note about choosing Off before uninstalling.
 
 ## Notes
 
 Text and configuration only; no Rust.
 
 ## Evidence
+
+No per-task run; the review's full check proves this task.
 
