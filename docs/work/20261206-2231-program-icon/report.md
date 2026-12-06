@@ -19,11 +19,11 @@ The chosen CapsLang logo, the speech bubble with a caps arrow, is now the icon o
 
 | Acceptance | Proof | Evidence |
 |---|---|---|
-| assets/capslang.ico exists and holds the sizes of D3 | ran | task 01 |
+| assets/capslang.ico exists and holds the sizes of D3 | ran | evidence/task-01.md |
 | The built executable shows the logo as its file icon | person | Open target\release\CapsLang.exe in Explorer and confirm the bubble logo |
 | The tray icon is the logo, sharp at the small size | person | Run the program and look at the notification area; not started in this review |
 | The installer script uses the icon file for the installer and the uninstall entry | read | SetupIconFile added; UninstallDisplayIcon already points at the exe, which carries the icon |
-| `cargo build --release` and `cargo test` pass, exe under 300 KB, no new runtime dependency, CI needs no new tool | ran | task 02 and this review's full check |
+| `cargo build --release` and `cargo test` pass, exe under 300 KB, no new runtime dependency, CI needs no new tool | ran | evidence/task-02.md and this review's full check |
 
 ## Unsure choices
 
