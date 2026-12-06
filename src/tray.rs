@@ -1,0 +1,114 @@
+use std::ptr::{null, null_mut};
+use std::sync::atomic::{AtomicU32, Ordering};
+
+use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
+use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
+use windows_sys::Win32::UI::Shell::{
+    Shell_NotifyIconW, NIF_ICON, NIF_MESSAGE, NIF_TIP, NIM_ADD, NIM_DELETE, NOTIFYICONDATAW,
+};
+use windows_sys::Win32::UI::WindowsAndMessaging::{
+    AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DispatchMessageW,
+    GetCursorPos, GetMessageW, LoadIconW, PostMessageW, PostQuitMessage, RegisterClassW,
+    RegisterWindowMessageW, SetForegroundWindow, TrackPopupMenu, TranslateMessage, IDI_APPLICATION,
+    MF_STRING, MSG, TPM_RIGHTBUTTON, WM_APP, WM_COMMAND, WM_CONTEXTMENU, WM_NULL, WM_RBUTTONUP,
+    WNDCLASSW,
+};
+
+/// Callback message the notification-area icon sends to the hidden window.
+const WM_TRAY: u32 = WM_APP + 1;
+/// Menu command id of the single Exit entry.
+const EXIT_ID: u32 = 1;
+
+/// Message id that Explorer broadcasts when it recreates the taskbar.
+static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
+
+/// Shows the tray icon and runs the message loop until Exit. Returns the exit code.
+pub fn run() -> i32 {
+    unsafe {
+        let instance = GetModuleHandleW(null_mut());
+        let class_name = wide("CapsLangTray");
+        let mut class: WNDCLASSW = std::mem::zeroed();
+        class.lpfnWndProc = Some(window_proc);
+        class.hInstance = instance;
+        class.lpszClassName = class_name.as_ptr();
+        RegisterClassW(&class);
+        TASKBAR_CREATED.store(
+            RegisterWindowMessageW(wide("TaskbarCreated").as_ptr()),
+            Ordering::Relaxed,
+        );
+
+        // A top-level window that is never shown: broadcasts do not reach message-only windows.
+        let hwnd = CreateWindowExW(
+            0,
+            class_name.as_ptr(),
+            class_name.as_ptr(),
+            0,
+            0,
+            0,
+            0,
+            0,
+            null_mut(),
+            null_mut(),
+            instance,
+            null(),
+        );
+        add_icon(hwnd);
+
+        let mut msg: MSG = std::mem::zeroed();
+        while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
+            TranslateMessage(&msg);
+            DispatchMessageW(&msg);
+        }
+        msg.wParam as i32
+    }
+}
+
+unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
+    let taskbar = TASKBAR_CREATED.load(Ordering::Relaxed);
+    if msg == WM_TRAY && (lparam as u32 == WM_RBUTTONUP || lparam as u32 == WM_CONTEXTMENU) {
+        show_menu(hwnd);
+    } else if msg == WM_COMMAND && (wparam & 0xffff) as u32 == EXIT_ID {
+        Shell_NotifyIconW(NIM_DELETE, &icon_data(hwnd));
+        PostQuitMessage(0);
+    } else if taskbar != 0 && msg == taskbar {
+        add_icon(hwnd);
+    } else {
+        return DefWindowProcW(hwnd, msg, wparam, lparam);
+    }
+    0
+}
+
+unsafe fn show_menu(hwnd: HWND) {
+    let menu = CreatePopupMenu();
+    AppendMenuW(menu, MF_STRING, EXIT_ID as usize, wide("Exit").as_ptr());
+    let mut point: POINT = std::mem::zeroed();
+    GetCursorPos(&mut point);
+    // Required so the menu closes when the user clicks elsewhere.
+    SetForegroundWindow(hwnd);
+    TrackPopupMenu(menu, TPM_RIGHTBUTTON, point.x, point.y, 0, hwnd, null());
+    PostMessageW(hwnd, WM_NULL, 0, 0);
+    DestroyMenu(menu);
+}
+
+unsafe fn add_icon(hwnd: HWND) {
+    Shell_NotifyIconW(NIM_ADD, &icon_data(hwnd));
+}
+
+unsafe fn icon_data(hwnd: HWND) -> NOTIFYICONDATAW {
+    let mut data: NOTIFYICONDATAW = std::mem::zeroed();
+    data.cbSize = std::mem::size_of::<NOTIFYICONDATAW>() as u32;
+    data.hWnd = hwnd;
+    data.uID = 1;
+    data.uFlags = NIF_MESSAGE | NIF_ICON | NIF_TIP;
+    data.uCallbackMessage = WM_TRAY;
+    data.hIcon = LoadIconW(null_mut(), IDI_APPLICATION);
+    for (slot, unit) in data.szTip.iter_mut().zip("CapsLang".encode_utf16()) {
+        *slot = unit;
+    }
+    data
+}
+
+/// Encodes a string as a null-terminated UTF-16 buffer for Win32 calls.
+fn wide(text: &str) -> Vec<u16> {
+    text.encode_utf16().chain(std::iter::once(0)).collect()
+}

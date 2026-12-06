@@ -1,22 +1,21 @@
 #![windows_subsystem = "windows"]
 
 mod keyboard;
+mod tray;
 
 use std::ptr::null_mut;
 
-use windows_sys::Win32::UI::WindowsAndMessaging::{
-    DispatchMessageW, GetMessageW, TranslateMessage, MSG,
-};
+use windows_sys::Win32::Foundation::{GetLastError, ERROR_ALREADY_EXISTS};
+use windows_sys::Win32::System::Threading::CreateMutexW;
 
 fn main() {
+    let name: Vec<u16> = "Local\\CapsLang".encode_utf16().chain(std::iter::once(0)).collect();
+    let _mutex = unsafe { CreateMutexW(null_mut(), 0, name.as_ptr()) };
+    if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
+        return;
+    }
     if !keyboard::install() {
         return;
     }
-    unsafe {
-        let mut msg: MSG = std::mem::zeroed();
-        while GetMessageW(&mut msg, null_mut(), 0, 0) > 0 {
-            TranslateMessage(&msg);
-            DispatchMessageW(&msg);
-        }
-    }
+    std::process::exit(tray::run());
 }
