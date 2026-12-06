@@ -1,6 +1,6 @@
 ---
 id: 20261206-2147-modifier-capslock-passthrough
-status: active
+status: done
 created: 2026-12-06T21:47:13+07:00
 kind: feature
 ---

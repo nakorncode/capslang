@@ -1,0 +1,3 @@
+cargo build --release: Finished release profile
+target/release/CapsLang.exe 110080 bytes (limit 300 KB)
+cargo test: 12 passed, 0 failed

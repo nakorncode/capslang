@@ -4,11 +4,13 @@
 
 ## Finished
 
+- [Shift, Ctrl or Alt plus CapsLock keeps the original CapsLock action](20261206-2147-modifier-capslock-passthrough/report.md)
 - [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md)
 - [CapsLock changes the input language](20261206-2139-capslock-language-switch/report.md)
 
 ## Needs a person
 
+- [Shift, Ctrl or Alt plus CapsLock keeps the original CapsLock action](20261206-2147-modifier-capslock-passthrough/report.md): Held checked key plus CapsLock toggles capital letters, otherwise the language changes
 - [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md): Menu shows Enabled with a check mark, choosing it toggles the check mark
 - [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md): While disabled, CapsLock toggles capital letters as normal
 - [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md): After choosing Disabled and restarting, it starts disabled; no saved value starts enabled
@@ -18,7 +20,7 @@
 
 ## Proposed decisions
 
-None.
+- [Shift, Ctrl or Alt plus CapsLock keeps the original CapsLock action](20261206-2147-modifier-capslock-passthrough/spec.md): D4 All three keys are checked by default
 
 ## Set aside
 
