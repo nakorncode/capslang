@@ -36,4 +36,4 @@ Root: HKCU; Subkey: "Software\Microsoft\Windows\CurrentVersion\Run"; ValueName: 
 Root: HKCU; Subkey: "Software\CapsLang"; Flags: uninsdeletekey dontcreatekey
 
 [Run]
-Filename: "{app}\CapsLang.exe"; Description: "Start CapsLang"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\CapsLang.exe"; Description: "Start CapsLang now"; Flags: nowait postinstall skipifsilent
