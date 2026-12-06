@@ -1,6 +1,6 @@
 ---
 id: 20261206-2207-mit-license
-status: active
+status: done
 created: 2026-12-06T22:07:26+07:00
 kind: chore
 ---
@@ -22,10 +22,10 @@ Withdrawn: dual licensing; a license header in each source file.
 
 ## Acceptance
 
-- [ ] LICENSE exists with the standard MIT text and the copyright line of D1.
-- [ ] Cargo.toml has the field license set to MIT, and `cargo build --release` still succeeds.
-- [ ] README.md ends with a License section that links to LICENSE.
-- [ ] `node .loom/validate.mjs check` passes.
+- [x] LICENSE exists with the standard MIT text and the copyright line of D1.
+- [x] Cargo.toml has the field license set to MIT, and `cargo build --release` still succeeds.
+- [x] README.md ends with a License section that links to LICENSE.
+- [x] `node .loom/validate.mjs check` passes.
 
 ## Out of scope
 

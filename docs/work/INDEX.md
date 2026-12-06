@@ -4,6 +4,7 @@
 
 ## Finished
 
+- [MIT license](20261206-2207-mit-license/report.md)
 - [CI that builds a Windows installer](20261206-2157-windows-installer-ci/report.md)
 - [README with usage details](20261206-2155-readme/report.md)
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md)
