@@ -1,0 +1,26 @@
+name: loom
+on:
+  pull_request:
+  push:
+    branches: ["master"]
+permissions:
+  contents: read
+jobs:
+  documents:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Flag changes to loom controls
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+        run: |
+          # Use the base branch's validator when it has one, so a pull request cannot silence the flag.
+          git show "$BASE:.loom/validate.mjs" > "$RUNNER_TEMP/validate.mjs" || cp .loom/validate.mjs "$RUNNER_TEMP/validate.mjs"
+          node "$RUNNER_TEMP/validate.mjs" controls "$BASE"
+      - run: node .loom/validate.mjs check

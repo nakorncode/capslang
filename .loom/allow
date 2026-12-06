@@ -1,0 +1,2 @@
+# loom allowlist: files inside loom's own folders that do not follow its layout.
+# One pattern per line. `*` matches within one folder, `**` matches across folders.
