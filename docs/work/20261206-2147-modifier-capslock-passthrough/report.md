@@ -23,7 +23,7 @@ The tray menu now has three entries, one each for Shift, Ctrl and Alt. When a ch
 | Menu shows three entries with check marks matching saved choices, choosing one flips it | read | `show_menu` sets MF_CHECKED from the mask; `toggle_modifier` flips the bit. A person must open the menu and click each entry. |
 | Held checked key plus CapsLock toggles capital letters, otherwise the language changes | person | By-hand check on Windows, including Alt (system key messages are handled in the hook by reading). |
 | A choice survives a restart; no saved value means all three checked | read | `main.rs` reads each value with default 1 and the tray saves 1 or 0; a person must restart once to confirm. |
-| `cargo test` passes including the decision function cases | ran | evidence/build-and-test.txt, task 01 |
+| `cargo test` passes including the decision function cases | ran | evidence/build-and-test.txt, evidence/task-01.md |
 | `cargo build --release` succeeds, exe under 300 KB | ran | evidence/build-and-test.txt (110080 bytes) |
 
 ## Unsure choices
