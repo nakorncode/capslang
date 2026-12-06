@@ -2,7 +2,7 @@
 
 Optional notes on what may come next. Status is written by `node .loom/validate.mjs roadmap`.
 
-Highest id used: R8
+Highest id used: R9
 
 ## Core
 
@@ -11,6 +11,7 @@ Highest id used: R8
 | R1 | A minimal Rust Windows tray app that turns CapsLock into a change-input-language action | 20261206-2139-capslock-language-switch | done |
 | R2 | Tray menu entry to enable or disable the CapsLock remap | 20261206-2144-enable-disable-menu | done |
 | R3 | Tray menu option so Shift, Ctrl or Alt plus CapsLock sends the original CapsLock action | 20261206-2147-modifier-capslock-passthrough | done |
+| R9 | Group the modifier entries into one tray submenu with plain-language names | none | not started |
 | R4 | Tray menu option to start with Windows at low, high or highest priority | 20261206-2150-startup-priority-menu | done |
 
 ## Release
