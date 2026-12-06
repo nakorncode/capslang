@@ -19,7 +19,7 @@ The repository now has an MIT license in the LICENSE file, the Cargo manifest na
 | Acceptance | Proof | Evidence |
 |---|---|---|
 | LICENSE exists with the standard MIT text and the copyright line of D1. | read | Text compared with the standard MIT text; line "Copyright (c) 2026 NakornCode" present. |
-| Cargo.toml has license = "MIT", and `cargo build --release` still succeeds. | ran | task 01 |
+| Cargo.toml has license = "MIT", and `cargo build --release` still succeeds. | ran | evidence/task-01.md |
 | README.md ends with a License section that links to LICENSE. | read | Last section is "## License" with link `[MIT License](LICENSE)`; the file is at the root. |
 | `node .loom/validate.mjs check` passes. | ran | evidence/validate-check.txt |
 
