@@ -4,10 +4,14 @@
 
 ## Finished
 
+- [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md)
 - [CapsLock changes the input language](20261206-2139-capslock-language-switch/report.md)
 
 ## Needs a person
 
+- [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md): Menu shows Enabled with a check mark, choosing it toggles the check mark
+- [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md): While disabled, CapsLock toggles capital letters as normal
+- [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md): After choosing Disabled and restarting, it starts disabled; no saved value starts enabled
 - [CapsLock changes the input language](20261206-2139-capslock-language-switch/report.md): CapsLock changes the input language and does not toggle capitals
 - [CapsLock changes the input language](20261206-2139-capslock-language-switch/report.md): Tray icon shown, right-click menu has Exit, Exit closes and removes the icon
 - [CapsLock changes the input language](20261206-2139-capslock-language-switch/report.md): A second copy exits at once and leaves one icon

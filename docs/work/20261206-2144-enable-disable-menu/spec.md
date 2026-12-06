@@ -1,6 +1,6 @@
 ---
 id: 20261206-2144-enable-disable-menu
-status: active
+status: done
 created: 2026-12-06T21:44:44+07:00
 kind: feature
 ---

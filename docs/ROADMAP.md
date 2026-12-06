@@ -9,7 +9,7 @@ Highest id used: R7
 | ID | Item | Work | Status |
 |---|---|---|---|
 | R1 | A minimal Rust Windows tray app that turns CapsLock into a change-input-language action | 20261206-2139-capslock-language-switch | done |
-| R2 | Tray menu entry to enable or disable the CapsLock remap | 20261206-2144-enable-disable-menu | in progress |
+| R2 | Tray menu entry to enable or disable the CapsLock remap | 20261206-2144-enable-disable-menu | done |
 | R3 | Tray menu option so Shift, Ctrl or Alt plus CapsLock sends the original CapsLock action | none | not started |
 | R4 | Tray menu option to start with Windows at low, high or highest priority | none | not started |
 
