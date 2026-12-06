@@ -1,6 +1,6 @@
 ---
 id: 20261206-2139-capslock-language-switch
-status: active
+status: done
 created: 2026-12-06T21:39:15+07:00
 kind: feature
 ---
@@ -30,9 +30,9 @@ Withdrawn: a real Windows service, a tray crate, a JSON settings file.
 
 ## Acceptance
 
-- [ ] `cargo build --release` succeeds and the executable is under 300 KB.
-- [ ] The only entry under dependencies is the raw Windows bindings crate.
-- [ ] `cargo test` passes, including the cases of the layout cycling function: wrap at the end, unknown current layout, one layout and none.
+- [x] `cargo build --release` succeeds and the executable is under 300 KB.
+- [x] The only entry under dependencies is the raw Windows bindings crate.
+- [x] `cargo test` passes, including the cases of the layout cycling function: wrap at the end, unknown current layout, one layout and none.
 - [ ] Pressing CapsLock changes the input language of the focused window and does not toggle capital letters (checked by hand on a machine with two layouts).
 - [ ] A tray icon is shown, its right-click menu has Exit, and Exit closes the program and removes the icon.
 - [ ] Starting a second copy exits at once and leaves one tray icon.

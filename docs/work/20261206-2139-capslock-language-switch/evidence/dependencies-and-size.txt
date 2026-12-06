@@ -1,0 +1,6 @@
+$ cargo tree --depth 1
+capslang v0.1.0 (G:\NakornCode\git\capslang\.loom\worktrees\20261206-2139-capslock-language-switch)
+└── windows-sys v0.101.0
+
+$ ls -l target/release/CapsLang.exe
+108544 bytes

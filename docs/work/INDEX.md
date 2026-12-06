@@ -4,11 +4,13 @@
 
 ## Finished
 
-None.
+- [CapsLock changes the input language](20261206-2139-capslock-language-switch/report.md)
 
 ## Needs a person
 
-None.
+- [CapsLock changes the input language](20261206-2139-capslock-language-switch/report.md): CapsLock changes the input language and does not toggle capitals
+- [CapsLock changes the input language](20261206-2139-capslock-language-switch/report.md): Tray icon shown, right-click menu has Exit, Exit closes and removes the icon
+- [CapsLock changes the input language](20261206-2139-capslock-language-switch/report.md): A second copy exits at once and leaves one icon
 
 ## Proposed decisions
 
