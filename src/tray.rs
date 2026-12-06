@@ -1,7 +1,7 @@
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use crate::{keyboard, settings};
+use crate::{keyboard, settings, startup};
 
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -12,8 +12,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DispatchMessageW,
     GetCursorPos, GetMessageW, LoadIconW, PostMessageW, PostQuitMessage, RegisterClassW,
     RegisterWindowMessageW, SetForegroundWindow, TrackPopupMenu, TranslateMessage, IDI_APPLICATION,
-    MF_CHECKED, MF_STRING, MSG, TPM_RIGHTBUTTON, WM_APP, WM_COMMAND, WM_CONTEXTMENU, WM_NULL,
-    WM_RBUTTONUP, WNDCLASSW,
+    MF_CHECKED, MF_POPUP, MF_STRING, MSG, TPM_RIGHTBUTTON, WM_APP, WM_COMMAND, WM_CONTEXTMENU,
+    WM_NULL, WM_RBUTTONUP, WNDCLASSW,
 };
 
 /// Callback message the notification-area icon sends to the hidden window.
@@ -28,6 +28,11 @@ const MODIFIERS: [(u32, &str, &str, u32); 3] = [
     (4, "Ctrl + CapsLock keeps CapsLock", "CtrlCapsLock", 2),
     (5, "Alt + CapsLock keeps CapsLock", "AltCapsLock", 4),
 ];
+
+/// Menu command ids of the Start with Windows entries, in level order: Off, Low, High, Highest.
+const STARTUP_IDS: std::ops::Range<u32> = 6..10;
+/// Text of the Start with Windows entries, in the same order as `STARTUP_IDS`.
+const STARTUP_TEXT: [&str; 4] = ["Off", "Low", "High", "Highest"];
 
 /// Message id that Explorer broadcasts when it recreates the taskbar.
 static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
@@ -86,6 +91,8 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
         settings::set("Enabled", on as u32);
     } else if msg == WM_COMMAND && MODIFIERS.iter().any(|m| m.0 == (wparam & 0xffff) as u32) {
         toggle_modifier((wparam & 0xffff) as u32);
+    } else if msg == WM_COMMAND && STARTUP_IDS.contains(&((wparam & 0xffff) as u32)) {
+        choose_startup((wparam & 0xffff) as u32);
     } else if taskbar != 0 && msg == taskbar {
         add_icon(hwnd);
     } else {
@@ -102,6 +109,14 @@ unsafe fn show_menu(hwnd: HWND) {
         let check = if keyboard::modifier_mask() & bit != 0 { MF_CHECKED } else { 0 };
         AppendMenuW(menu, MF_STRING | check, id as usize, wide(text).as_ptr());
     }
+    let startup_menu = CreatePopupMenu();
+    let current = startup::from_number(settings::get("Startup", 0)).number();
+    for (i, text) in STARTUP_TEXT.iter().enumerate() {
+        let check = if i as u32 == current { MF_CHECKED } else { 0 };
+        let id = STARTUP_IDS.start + i as u32;
+        AppendMenuW(startup_menu, MF_STRING | check, id as usize, wide(text).as_ptr());
+    }
+    AppendMenuW(menu, MF_POPUP, startup_menu as usize, wide("Start with Windows").as_ptr());
     AppendMenuW(menu, MF_STRING, EXIT_ID as usize, wide("Exit").as_ptr());
     let mut point: POINT = std::mem::zeroed();
     GetCursorPos(&mut point);
@@ -110,6 +125,14 @@ unsafe fn show_menu(hwnd: HWND) {
     TrackPopupMenu(menu, TPM_RIGHTBUTTON, point.x, point.y, 0, hwnd, null());
     PostMessageW(hwnd, WM_NULL, 0, 0);
     DestroyMenu(menu);
+}
+
+/// Applies the chosen Start with Windows level and saves it only when the change succeeded.
+fn choose_startup(id: u32) {
+    let level = startup::from_number(id - STARTUP_IDS.start);
+    if startup::apply(level) {
+        settings::set("Startup", level.number());
+    }
 }
 
 /// Flips the chosen modifier's bit, applies it at once and saves it.

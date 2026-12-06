@@ -1,12 +1,20 @@
-#![allow(dead_code)]
-
+use std::os::windows::process::CommandExt;
+use std::path::PathBuf;
+use std::process::{Command, Stdio};
 use std::ptr::{null, null_mut};
 
+use windows_sys::Win32::Foundation::CloseHandle;
+use windows_sys::Win32::System::LibraryLoader::GetModuleFileNameW;
 use windows_sys::Win32::System::Registry::{
-    RegCloseKey, RegCreateKeyExW, RegDeleteValueW, RegGetValueW, RegOpenKeyExW, RegSetValueExW,
-    HKEY, HKEY_CURRENT_USER, KEY_SET_VALUE, KEY_WRITE, REG_OPTION_NON_VOLATILE, REG_SZ,
-    RRF_RT_REG_SZ,
+    RegCloseKey, RegCreateKeyExW, RegDeleteValueW, RegOpenKeyExW, RegSetValueExW, HKEY,
+    HKEY_CURRENT_USER, KEY_SET_VALUE, KEY_WRITE, REG_OPTION_NON_VOLATILE, REG_SZ,
 };
+use windows_sys::Win32::System::Threading::{GetExitCodeProcess, WaitForSingleObject, INFINITE};
+use windows_sys::Win32::UI::Shell::{ShellExecuteExW, SEE_MASK_NOCLOSEPROCESS, SHELLEXECUTEINFOW};
+use windows_sys::Win32::UI::WindowsAndMessaging::SW_HIDE;
+
+/// Process creation flag that keeps a console window from opening.
+const CREATE_NO_WINDOW: u32 = 0x0800_0000;
 
 /// Run key under HKEY_CURRENT_USER that Windows reads at sign-in.
 const RUN_SUBKEY: &str = "Software\\Microsoft\\Windows\\CurrentVersion\\Run";
@@ -22,11 +30,6 @@ pub enum Level {
 }
 
 impl Level {
-    /// Maps a stored number to a level. Unknown numbers give Off.
-    pub fn from_number(n: u32) -> Level {
-        from_number(n)
-    }
-
     /// The stored number for this level (0 to 3).
     pub fn number(self) -> u32 {
         match self {
@@ -150,23 +153,101 @@ pub fn clear_run_key() {
     }
 }
 
-/// True when the Run key value exists.
-pub fn has_run_key() -> bool {
-    let subkey = wide(RUN_SUBKEY);
-    let value_name = wide(NAME);
-    let mut size: u32 = 0;
-    let status = unsafe {
-        RegGetValueW(
-            HKEY_CURRENT_USER,
-            subkey.as_ptr(),
-            value_name.as_ptr(),
-            RRF_RT_REG_SZ,
-            null_mut(),
-            null_mut(),
-            &mut size,
-        )
+/// Applies a startup level. Returns false when a step failed or the elevation prompt was cancelled.
+pub fn apply(level: Level) -> bool {
+    let Some(exe) = current_exe() else {
+        return false;
     };
-    status == 0
+    match level {
+        Level::Off => {
+            clear_run_key();
+            remove_task()
+        }
+        Level::Low => {
+            set_run_key(&exe);
+            if remove_task() {
+                true
+            } else {
+                clear_run_key();
+                false
+            }
+        }
+        Level::High | Level::Highest => {
+            if !create_task(level, &exe) {
+                return false;
+            }
+            clear_run_key();
+            true
+        }
+    }
+}
+
+/// Path of the running executable, from GetModuleFileNameW.
+fn current_exe() -> Option<String> {
+    let mut buf = [0u16; 1024];
+    let len = unsafe { GetModuleFileNameW(null_mut(), buf.as_mut_ptr(), buf.len() as u32) } as usize;
+    if len == 0 || len >= buf.len() {
+        return None;
+    }
+    Some(String::from_utf16_lossy(&buf[..len]))
+}
+
+/// True when the scheduled task exists, judged by the exit code of `schtasks /Query`.
+fn task_exists() -> bool {
+    Command::new("schtasks.exe")
+        .args(["/Query", "/TN", NAME])
+        .creation_flags(CREATE_NO_WINDOW)
+        .stdout(Stdio::null())
+        .stderr(Stdio::null())
+        .status()
+        .map(|status| status.success())
+        .unwrap_or(false)
+}
+
+/// Deletes the scheduled task when it exists. True when nothing is left to delete.
+fn remove_task() -> bool {
+    !task_exists() || run_elevated(&delete_args())
+}
+
+/// Writes the task XML as UTF-16 and creates the task from it, replacing any old one.
+fn create_task(level: Level, exe: &str) -> bool {
+    let xml = task_xml(level, exe).replace("encoding=\"UTF-8\"", "encoding=\"UTF-16\"");
+    let bytes: Vec<u8> = std::iter::once(0xFEFFu16)
+        .chain(xml.encode_utf16())
+        .flat_map(|unit| unit.to_le_bytes())
+        .collect();
+    let path: PathBuf = std::env::temp_dir().join("CapsLang-startup.xml");
+    if std::fs::write(&path, bytes).is_err() {
+        return false;
+    }
+    let ok = run_elevated(&create_args(&path.to_string_lossy()));
+    let _ = std::fs::remove_file(&path);
+    ok
+}
+
+/// Runs schtasks.exe with the run-as verb in a hidden window and waits for its exit code.
+/// False when the prompt is cancelled or schtasks exits with a non-zero code.
+fn run_elevated(args: &str) -> bool {
+    let verb = wide("runas");
+    let file = wide("schtasks.exe");
+    let params = wide(args);
+    unsafe {
+        let mut info: SHELLEXECUTEINFOW = std::mem::zeroed();
+        info.cbSize = std::mem::size_of::<SHELLEXECUTEINFOW>() as u32;
+        info.fMask = SEE_MASK_NOCLOSEPROCESS;
+        info.lpVerb = verb.as_ptr();
+        info.lpFile = file.as_ptr();
+        info.lpParameters = params.as_ptr();
+        info.nShow = SW_HIDE;
+        if ShellExecuteExW(&mut info) == 0 || info.hProcess.is_null() {
+            return false;
+        }
+        WaitForSingleObject(info.hProcess, INFINITE);
+        let mut code: u32 = 1;
+        GetExitCodeProcess(info.hProcess, &mut code);
+        CloseHandle(info.hProcess);
+        code == 0
+    }
 }
 
 /// Escapes the five XML special characters.
