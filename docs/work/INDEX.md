@@ -4,6 +4,7 @@
 
 ## Finished
 
+- [Clearer submenu for Shift, Ctrl and Alt with CapsLock](20261206-2216-modifier-submenu/report.md)
 - [MIT license](20261206-2207-mit-license/report.md)
 - [CI that builds a Windows installer](20261206-2157-windows-installer-ci/report.md)
 - [README with usage details](20261206-2155-readme/report.md)
@@ -14,6 +15,8 @@
 
 ## Needs a person
 
+- [Clearer submenu for Shift, Ctrl and Alt with CapsLock](20261206-2216-modifier-submenu/report.md): Tray menu shows the submenu with three checkable entries, check marks matching saved choices
+- [Clearer submenu for Shift, Ctrl and Alt with CapsLock](20261206-2216-modifier-submenu/report.md): Choosing an entry flips its check and takes effect at once; several can be checked
 - [CI that builds a Windows installer](20261206-2157-windows-installer-ci/report.md): Workflow triggers, runner, permissions, artifact upload
 - [CI that builds a Windows installer](20261206-2157-windows-installer-ci/report.md): Workflow reads the version and passes it to the script
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md): Menu shows the Start with Windows submenu, one level marked

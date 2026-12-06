@@ -1,6 +1,6 @@
 ---
 id: 20261206-2216-modifier-submenu
-status: active
+status: done
 created: 2026-12-06T22:16:08+07:00
 kind: chore
 ---
