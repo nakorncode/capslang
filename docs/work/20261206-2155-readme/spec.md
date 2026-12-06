@@ -1,6 +1,6 @@
 ---
 id: 20261206-2155-readme
-status: active
+status: done
 created: 2026-12-06T21:55:47+07:00
 kind: chore
 ---
@@ -25,11 +25,11 @@ Withdrawn: screenshots, a changelog, badges.
 
 ## Acceptance
 
-- [ ] README.md exists at the root and every part named in D1 is present, apart from the license part removed by D5.
-- [ ] README.md links to https://github.com/nakorncode/capslang/releases/latest.
-- [ ] Every setting named in D3 appears in README.md under the same name as in the tray menu.
-- [ ] README.md names the build command (cargo build --release) and the output file (target\release\CapsLang.exe).
-- [ ] `node .loom/validate.mjs check` passes.
+- [x] README.md exists at the root and every part named in D1 is present, apart from the license part removed by D5.
+- [x] README.md links to https://github.com/nakorncode/capslang/releases/latest.
+- [x] Every setting named in D3 appears in README.md under the same name as in the tray menu.
+- [x] README.md names the build command (cargo build --release) and the output file (target\release\CapsLang.exe).
+- [x] `node .loom/validate.mjs check` passes.
 
 ## Out of scope
 

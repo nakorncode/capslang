@@ -4,6 +4,7 @@
 
 ## Finished
 
+- [README with usage details](20261206-2155-readme/report.md)
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/report.md)
 - [Shift, Ctrl or Alt plus CapsLock keeps the original CapsLock action](20261206-2147-modifier-capslock-passthrough/report.md)
 - [Enable or disable CapsLang from the tray menu](20261206-2144-enable-disable-menu/report.md)
@@ -26,6 +27,7 @@
 
 ## Proposed decisions
 
+- [README with usage details](20261206-2155-readme/spec.md): D5 No license file is added by this item, so the README says nothing about a license
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/spec.md): D2 Low starts the program from the current user's Run key, which Windows reads after the desktop appears; it needs no extra rights and runs at normal priority
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/spec.md): D3 High creates a scheduled task that starts at sign-in with the user's normal rights and a task priority above normal
 - [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/spec.md): D4 Highest creates a scheduled task that starts at sign-in with the highest run level and the task priority class High

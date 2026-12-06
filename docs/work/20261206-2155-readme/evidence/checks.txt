@@ -1,0 +1,2 @@
+node .loom/validate.mjs check: loom: documents ok
+cargo test: 19 passed, 0 failed (exit 0)
