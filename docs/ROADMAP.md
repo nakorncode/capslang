@@ -1,0 +1,36 @@
+# Roadmap
+
+Optional notes on what may come next. Status is written by `node .loom/validate.mjs roadmap`.
+
+Highest id used: R7
+
+## Core
+
+| ID | Item | Work | Status |
+|---|---|---|---|
+| R1 | A minimal Rust Windows tray app that turns CapsLock into a change-input-language action | none | not started |
+| R2 | Tray menu entry to enable or disable the CapsLock remap | none | not started |
+| R3 | Tray menu option so Shift, Ctrl or Alt plus CapsLock sends the original CapsLock action | none | not started |
+| R4 | Tray menu option to start with Windows at low, high or highest priority | none | not started |
+
+## Release
+
+| ID | Item | Work | Status |
+|---|---|---|---|
+| R5 | README.md with usage details | none | not started |
+| R6 | CI that builds a Windows installer | none | not started |
+| R7 | Prepare the push to nakorncode/capslang as v1.0.0 with a downloadable release page linked from README.md | none | not started |
+
+## Notes
+
+### R1
+
+Rust, with the most minimal techniques possible: the program is tiny and only converts CapsLock into an input language switch. It runs as a Windows background service with a tray icon.
+
+### R4
+
+The startup priority choices are low, high and highest.
+
+### R7
+
+The release page must offer the installer for download, and README.md must link to it.
