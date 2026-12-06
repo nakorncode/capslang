@@ -10,7 +10,7 @@ Get the Windows installer from the [latest release](https://github.com/nakorncod
 
 Press CapsLock in any window to switch to the next input language. Capital letters are not toggled while CapsLang is enabled.
 
-To get the normal CapsLock behavior for a moment, hold Shift, Ctrl or Alt while pressing CapsLock (see the tray menu below for which keys count).
+To get the normal Caps Lock behavior for a moment, hold a key while pressing CapsLock. The keys that count are the ones checked under **Use real Caps Lock with** in the tray menu: **Shift + CapsLock**, **Ctrl + CapsLock** and **Alt + CapsLock**.
 
 Only one copy runs at a time. To quit, right-click the tray icon and choose **Exit**.
 
@@ -21,9 +21,7 @@ Right-click the tray icon to see the settings. Every choice is saved for the cur
 | Entry | What it does | Default |
 |---|---|---|
 | **Enabled** | Turns the CapsLock remap on or off. When off, CapsLock works as usual. | On |
-| **Shift + CapsLock keeps CapsLock** | Holding Shift while pressing CapsLock toggles capital letters instead of changing the language. | On |
-| **Ctrl + CapsLock keeps CapsLock** | The same, for Ctrl. | On |
-| **Alt + CapsLock keeps CapsLock** | The same, for Alt. | On |
+| **Use real Caps Lock with** | A submenu with **Shift + CapsLock**, **Ctrl + CapsLock** and **Alt + CapsLock**. Each one that is checked makes that key held together with CapsLock give the normal Caps Lock (it toggles capital letters) instead of changing the language. Any number can be checked. | All checked |
 | **Start with Windows** | Starts CapsLang when you sign in. Choose one level (see below). | Off |
 
 ### Start with Windows

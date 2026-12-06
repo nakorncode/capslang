@@ -24,9 +24,9 @@ const EXIT_ID: u32 = 1;
 const ENABLED_ID: u32 = 2;
 /// Menu entries that choose which modifiers keep CapsLock: id, text, setting name, mask bit.
 const MODIFIERS: [(u32, &str, &str, u32); 3] = [
-    (3, "Shift + CapsLock keeps CapsLock", "ShiftCapsLock", 1),
-    (4, "Ctrl + CapsLock keeps CapsLock", "CtrlCapsLock", 2),
-    (5, "Alt + CapsLock keeps CapsLock", "AltCapsLock", 4),
+    (3, "Shift + CapsLock", "ShiftCapsLock", 1),
+    (4, "Ctrl + CapsLock", "CtrlCapsLock", 2),
+    (5, "Alt + CapsLock", "AltCapsLock", 4),
 ];
 
 /// Menu command ids of the Start with Windows entries, in level order: Off, Low, High, Highest.
@@ -105,10 +105,12 @@ unsafe fn show_menu(hwnd: HWND) {
     let menu = CreatePopupMenu();
     let check = if keyboard::is_enabled() { MF_CHECKED } else { 0 };
     AppendMenuW(menu, MF_STRING | check, ENABLED_ID as usize, wide("Enabled").as_ptr());
+    let modifier_menu = CreatePopupMenu();
     for &(id, text, _, bit) in MODIFIERS.iter() {
         let check = if keyboard::modifier_mask() & bit != 0 { MF_CHECKED } else { 0 };
-        AppendMenuW(menu, MF_STRING | check, id as usize, wide(text).as_ptr());
+        AppendMenuW(modifier_menu, MF_STRING | check, id as usize, wide(text).as_ptr());
     }
+    AppendMenuW(menu, MF_POPUP, modifier_menu as usize, wide("Use real Caps Lock with").as_ptr());
     let startup_menu = CreatePopupMenu();
     let current = startup::from_number(settings::get("Startup", 0)).number();
     for (i, text) in STARTUP_TEXT.iter().enumerate() {
