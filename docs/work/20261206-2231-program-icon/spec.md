@@ -1,6 +1,6 @@
 ---
 id: 20261206-2231-program-icon
-status: active
+status: done
 created: 2026-12-06T22:31:41+07:00
 kind: feature
 ---
@@ -25,11 +25,11 @@ Withdrawn: a separate dark-background icon; a generated icon at build time.
 
 ## Acceptance
 
-- [ ] assets/capslang.ico exists and holds the sizes of D3.
+- [x] assets/capslang.ico exists and holds the sizes of D3.
 - [ ] The built executable shows the logo as its file icon (checked by hand in Explorer).
 - [ ] The tray icon is the logo, sharp at the small size (checked by hand).
-- [ ] The installer script uses the icon file for the installer and the uninstall entry.
-- [ ] `cargo build --release` and `cargo test` pass, the executable stays under 300 KB with no new runtime dependency, and CI needs no new tool.
+- [x] The installer script uses the icon file for the installer and the uninstall entry.
+- [x] `cargo build --release` and `cargo test` pass, the executable stays under 300 KB with no new runtime dependency, and CI needs no new tool.
 
 ## Out of scope
 

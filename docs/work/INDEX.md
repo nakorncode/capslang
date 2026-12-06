@@ -4,6 +4,7 @@
 
 ## Finished
 
+- [CapsLang logo as the program icon](20261206-2231-program-icon/report.md)
 - [Clearer submenu for Shift, Ctrl and Alt with CapsLock](20261206-2216-modifier-submenu/report.md)
 - [MIT license](20261206-2207-mit-license/report.md)
 - [CI that builds a Windows installer](20261206-2157-windows-installer-ci/report.md)
@@ -15,6 +16,8 @@
 
 ## Needs a person
 
+- [CapsLang logo as the program icon](20261206-2231-program-icon/report.md): The built executable shows the logo as its file icon
+- [CapsLang logo as the program icon](20261206-2231-program-icon/report.md): The tray icon is the logo, sharp at the small size
 - [Clearer submenu for Shift, Ctrl and Alt with CapsLock](20261206-2216-modifier-submenu/report.md): Tray menu shows the submenu with three checkable entries, check marks matching saved choices
 - [Clearer submenu for Shift, Ctrl and Alt with CapsLock](20261206-2216-modifier-submenu/report.md): Choosing an entry flips its check and takes effect at once; several can be checked
 - [CI that builds a Windows installer](20261206-2157-windows-installer-ci/report.md): Workflow triggers, runner, permissions, artifact upload
