@@ -16,6 +16,11 @@ fn main() {
         return;
     }
     keyboard::set_enabled(settings::get("Enabled", 1) != 0);
+    let mask = [("ShiftCapsLock", 1), ("CtrlCapsLock", 2), ("AltCapsLock", 4)]
+        .iter()
+        .filter(|(name, _)| settings::get(name, 1) != 0)
+        .fold(0, |acc, &(_, bit)| acc | bit);
+    keyboard::set_modifier_mask(mask);
     if !keyboard::install() {
         return;
     }

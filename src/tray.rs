@@ -22,6 +22,12 @@ const WM_TRAY: u32 = WM_APP + 1;
 const EXIT_ID: u32 = 1;
 /// Menu command id of the checkable Enabled entry.
 const ENABLED_ID: u32 = 2;
+/// Menu entries that choose which modifiers keep CapsLock: id, text, setting name, mask bit.
+const MODIFIERS: [(u32, &str, &str, u32); 3] = [
+    (3, "Shift + CapsLock keeps CapsLock", "ShiftCapsLock", 1),
+    (4, "Ctrl + CapsLock keeps CapsLock", "CtrlCapsLock", 2),
+    (5, "Alt + CapsLock keeps CapsLock", "AltCapsLock", 4),
+];
 
 /// Message id that Explorer broadcasts when it recreates the taskbar.
 static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
@@ -78,6 +84,8 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
         let on = !keyboard::is_enabled();
         keyboard::set_enabled(on);
         settings::set("Enabled", on as u32);
+    } else if msg == WM_COMMAND && MODIFIERS.iter().any(|m| m.0 == (wparam & 0xffff) as u32) {
+        toggle_modifier((wparam & 0xffff) as u32);
     } else if taskbar != 0 && msg == taskbar {
         add_icon(hwnd);
     } else {
@@ -90,6 +98,10 @@ unsafe fn show_menu(hwnd: HWND) {
     let menu = CreatePopupMenu();
     let check = if keyboard::is_enabled() { MF_CHECKED } else { 0 };
     AppendMenuW(menu, MF_STRING | check, ENABLED_ID as usize, wide("Enabled").as_ptr());
+    for &(id, text, _, bit) in MODIFIERS.iter() {
+        let check = if keyboard::modifier_mask() & bit != 0 { MF_CHECKED } else { 0 };
+        AppendMenuW(menu, MF_STRING | check, id as usize, wide(text).as_ptr());
+    }
     AppendMenuW(menu, MF_STRING, EXIT_ID as usize, wide("Exit").as_ptr());
     let mut point: POINT = std::mem::zeroed();
     GetCursorPos(&mut point);
@@ -98,6 +110,15 @@ unsafe fn show_menu(hwnd: HWND) {
     TrackPopupMenu(menu, TPM_RIGHTBUTTON, point.x, point.y, 0, hwnd, null());
     PostMessageW(hwnd, WM_NULL, 0, 0);
     DestroyMenu(menu);
+}
+
+/// Flips the chosen modifier's bit, applies it at once and saves it.
+unsafe fn toggle_modifier(id: u32) {
+    if let Some(&(_, _, name, bit)) = MODIFIERS.iter().find(|m| m.0 == id) {
+        let mask = keyboard::modifier_mask() ^ bit;
+        keyboard::set_modifier_mask(mask);
+        settings::set(name, ((mask & bit) != 0) as u32);
+    }
 }
 
 unsafe fn add_icon(hwnd: HWND) {
