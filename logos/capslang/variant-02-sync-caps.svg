@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>CapsLang switch arrows around a caps arrow</title>
+  <g id="mark" fill="none" stroke="#0F766E" stroke-width="4" stroke-linecap="round" stroke-linejoin="round">
+    <path id="switch-top" d="M9.45 23.79 A24 24 0 0 1 54.55 23.79"/>
+    <path id="head-top" d="M57.8 15.16 L54.55 23.79 L46.52 19.26"/>
+    <path id="switch-bottom" d="M54.55 40.21 A24 24 0 0 1 9.45 40.21"/>
+    <path id="head-bottom" d="M6.2 48.84 L9.45 40.21 L17.48 44.74"/>
+    <path id="caps-shaft" d="M32 41 V25"/>
+    <path id="caps-head" d="M24 33 L32 25 L40 33"/>
+    <path id="caps-base" d="M25 47 H39"/>
+  </g>
+</svg>

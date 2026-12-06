@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>CapsLang split circle with caps arrow</title>
+  <path id="half-left" d="M32 6 A26 26 0 0 0 32 58 Z" fill="#2563EB"/>
+  <path id="half-right" d="M32 6 A26 26 0 0 1 32 58 Z" fill="#DC2626"/>
+  <g id="caps-arrow" fill="#FFFFFF">
+    <polygon points="32,14 46,30 18,30"/>
+    <rect x="27" y="30" width="10" height="12"/>
+    <rect x="23" y="46" width="18" height="4"/>
+  </g>
+</svg>

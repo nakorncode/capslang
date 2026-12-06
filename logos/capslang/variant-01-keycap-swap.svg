@@ -1,0 +1,12 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <title>CapsLang keycap with swap arrows</title>
+  <rect id="keycap" x="4" y="4" width="56" height="56" rx="12" fill="#1F3A8A"/>
+  <g id="arrow-right" fill="#FFFFFF">
+    <rect x="14" y="22" width="24" height="4"/>
+    <polygon points="36,14 50,24 36,34"/>
+  </g>
+  <g id="arrow-left" fill="#FFFFFF">
+    <rect x="26" y="38" width="24" height="4"/>
+    <polygon points="28,30 14,40 28,50"/>
+  </g>
+</svg>
