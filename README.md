@@ -48,3 +48,7 @@ cargo build --release
 ```
 
 The program is `target\release\CapsLang.exe`. Run `cargo test` to run the tests.
+
+## License
+
+CapsLang is released under the [MIT License](LICENSE).
