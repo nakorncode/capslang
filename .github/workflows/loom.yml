@@ -2,7 +2,7 @@ name: loom
 on:
   pull_request:
   push:
-    branches: ["master"]
+    branches: ["main"]
 permissions:
   contents: read
 jobs:
