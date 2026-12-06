@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 
 mod keyboard;
+mod settings;
 mod tray;
 
 use std::ptr::null_mut;
@@ -14,6 +15,7 @@ fn main() {
     if unsafe { GetLastError() } == ERROR_ALREADY_EXISTS {
         return;
     }
+    keyboard::set_enabled(settings::get("Enabled", 1) != 0);
     if !keyboard::install() {
         return;
     }

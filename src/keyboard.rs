@@ -1,4 +1,5 @@
 use std::ptr::null_mut;
+use std::sync::atomic::{AtomicBool, Ordering};
 
 use windows_sys::Win32::Foundation::{LPARAM, LRESULT, WPARAM};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -12,6 +13,19 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 /// Value of HKL_NEXT: the next input language, passed as the lParam of WM_INPUTLANGCHANGEREQUEST.
 const HKL_NEXT: LPARAM = 1;
+
+/// While false the hook passes every key through untouched.
+static ENABLED: AtomicBool = AtomicBool::new(true);
+
+/// Turns the CapsLock remap on or off; takes effect on the next key event.
+pub fn set_enabled(on: bool) {
+    ENABLED.store(on, Ordering::Relaxed);
+}
+
+/// Reports whether the CapsLock remap is on.
+pub fn is_enabled() -> bool {
+    ENABLED.load(Ordering::Relaxed)
+}
 
 /// Picks the next layout index. `None` current means the position is unknown.
 pub fn next_index(len: usize, current: Option<usize>) -> Option<usize> {
@@ -33,7 +47,7 @@ pub fn install() -> bool {
 }
 
 unsafe extern "system" fn hook_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -> LRESULT {
-    if code >= 0 {
+    if code >= 0 && is_enabled() {
         let info = &*(lparam as *const KBDLLHOOKSTRUCT);
         if info.vkCode == VK_CAPITAL as u32 {
             if wparam == WM_KEYDOWN as WPARAM || wparam == WM_SYSKEYDOWN as WPARAM {

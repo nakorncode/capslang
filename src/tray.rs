@@ -1,6 +1,8 @@
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicU32, Ordering};
 
+use crate::{keyboard, settings};
+
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
 use windows_sys::Win32::UI::Shell::{
@@ -10,14 +12,16 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DispatchMessageW,
     GetCursorPos, GetMessageW, LoadIconW, PostMessageW, PostQuitMessage, RegisterClassW,
     RegisterWindowMessageW, SetForegroundWindow, TrackPopupMenu, TranslateMessage, IDI_APPLICATION,
-    MF_STRING, MSG, TPM_RIGHTBUTTON, WM_APP, WM_COMMAND, WM_CONTEXTMENU, WM_NULL, WM_RBUTTONUP,
-    WNDCLASSW,
+    MF_CHECKED, MF_STRING, MSG, TPM_RIGHTBUTTON, WM_APP, WM_COMMAND, WM_CONTEXTMENU, WM_NULL,
+    WM_RBUTTONUP, WNDCLASSW,
 };
 
 /// Callback message the notification-area icon sends to the hidden window.
 const WM_TRAY: u32 = WM_APP + 1;
-/// Menu command id of the single Exit entry.
+/// Menu command id of the Exit entry.
 const EXIT_ID: u32 = 1;
+/// Menu command id of the checkable Enabled entry.
+const ENABLED_ID: u32 = 2;
 
 /// Message id that Explorer broadcasts when it recreates the taskbar.
 static TASKBAR_CREATED: AtomicU32 = AtomicU32::new(0);
@@ -70,6 +74,10 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
     } else if msg == WM_COMMAND && (wparam & 0xffff) as u32 == EXIT_ID {
         Shell_NotifyIconW(NIM_DELETE, &icon_data(hwnd));
         PostQuitMessage(0);
+    } else if msg == WM_COMMAND && (wparam & 0xffff) as u32 == ENABLED_ID {
+        let on = !keyboard::is_enabled();
+        keyboard::set_enabled(on);
+        settings::set("Enabled", on as u32);
     } else if taskbar != 0 && msg == taskbar {
         add_icon(hwnd);
     } else {
@@ -80,6 +88,8 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
 
 unsafe fn show_menu(hwnd: HWND) {
     let menu = CreatePopupMenu();
+    let check = if keyboard::is_enabled() { MF_CHECKED } else { 0 };
+    AppendMenuW(menu, MF_STRING | check, ENABLED_ID as usize, wide("Enabled").as_ptr());
     AppendMenuW(menu, MF_STRING, EXIT_ID as usize, wide("Exit").as_ptr());
     let mut point: POINT = std::mem::zeroed();
     GetCursorPos(&mut point);
