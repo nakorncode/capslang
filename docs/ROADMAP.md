@@ -2,7 +2,7 @@
 
 Optional notes on what may come next. Status is written by `node .loom/validate.mjs roadmap`.
 
-Highest id used: R9
+Highest id used: R10
 
 ## Core
 
@@ -13,6 +13,7 @@ Highest id used: R9
 | R3 | Tray menu option so Shift, Ctrl or Alt plus CapsLock sends the original CapsLock action | 20261206-2147-modifier-capslock-passthrough | done |
 | R9 | Group the modifier entries into one tray submenu with plain-language names | 20261206-2216-modifier-submenu | done |
 | R4 | Tray menu option to start with Windows at low, high or highest priority | 20261206-2150-startup-priority-menu | done |
+| R10 | Use the CapsLang logo as the tray, executable and installer icon | none | not started |
 
 ## Release
 
