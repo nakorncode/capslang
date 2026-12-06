@@ -2,6 +2,7 @@
 
 mod keyboard;
 mod settings;
+mod startup;
 mod tray;
 
 use std::ptr::null_mut;
