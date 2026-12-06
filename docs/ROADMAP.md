@@ -19,7 +19,7 @@ Highest id used: R8
 |---|---|---|---|
 | R5 | README.md with usage details | 20261206-2155-readme | done |
 | R6 | CI that builds a Windows installer | 20261206-2157-windows-installer-ci | done |
-| R8 | Add an MIT license file and name it in README.md and the Cargo manifest | none | not started |
+| R8 | Add an MIT license file and name it in README.md and the Cargo manifest | 20261206-2207-mit-license | in progress |
 | R7 | Prepare the push to nakorncode/capslang as v1.0.0 with a downloadable release page linked from README.md | none | not started |
 
 ## Notes
