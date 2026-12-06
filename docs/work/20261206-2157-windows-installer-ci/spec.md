@@ -16,11 +16,11 @@ Users need a single installer file to download, and the maintainer needs it buil
 | # | Decision | Why | Source |
 |---|---|---|---|
 | D1 | The installer is made with Inno Setup from one script in the installer folder | Inno Setup is the usual tool for a small Windows program, installs on the CI runner with one command, and needs no project dependency | assistant |
-| D2 | The installer is per-user: it installs under the user's program folder, needs no administrator rights, adds a Start menu shortcut and offers to start the program at the end | The program keeps its settings per user and has no driver or service; no prompt makes install friendlier | proposed by assistant: a per-machine install is also plausible; if wrong, change one line of the script |
+| D2 | The installer is per-user: it installs under the user's program folder, needs no administrator rights, adds a Start menu shortcut and offers to start the program at the end | The program keeps its settings per user and has no driver or service; no prompt makes install friendlier | reviewed by the user, 2026-12-06 |
 | D3 | The installer file is named CapsLang-Setup-VERSION-win-x64.exe, where the version is read from the package version in the Cargo manifest at build time | One source of truth for the version | assistant |
 | D4 | One GitHub workflow named build runs on push to main, on pull requests and by hand; on a Windows runner it runs the tests, builds the release executable, installs Inno Setup, builds the installer and uploads it as a workflow artifact | The release work item adds the tag and release step on top of this build | assistant |
 | D5 | The uninstaller removes the program files, the CapsLang value of the Run key and the CapsLang settings key of the current user | Leaves no stray startup entry or settings from the Low level | assistant |
-| D6 | The uninstaller does not delete a scheduled task made by the High or Highest levels, because that needs administrator rights; the README tells users to choose Off first | The uninstaller runs without rights by D2; a stale task is harmless but should be avoidable | proposed by assistant: could instead make the uninstaller elevated; the cost of being wrong is a stale task that points to a missing file |
+| D6 | The uninstaller does not delete a scheduled task made by the High or Highest levels, because that needs administrator rights; the README tells users to choose Off first | The uninstaller runs without rights by D2; a stale task is harmless but should be avoidable | reviewed by the user, 2026-12-06 |
 
 Withdrawn: a portable zip; code signing; an auto-update.
 

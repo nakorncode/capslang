@@ -19,7 +19,7 @@ A visitor to the repository cannot tell what CapsLang does, how to get it or how
 | D2 | The download link points to the latest release page of the repository, https://github.com/nakorncode/capslang/releases/latest, and names a Windows installer | The user asked for a release page with a download link on the README | the user's words, 2026-12-06 |
 | D3 | The page describes only what exists: CapsLock changes the input language; Enabled; Shift, Ctrl and Alt plus CapsLock keep the normal action; Start with Windows at Off, Low, High and Highest, with the plain meaning of each level | Nothing is promised beyond the finished work items | assistant |
 | D4 | The page states honestly that the elevated levels show one Windows permission prompt and that Highest is the level that also works in administrator windows | The user should know before choosing | assistant |
-| D5 | No license file is added by this item, so the README says nothing about a license | A license is the owner's choice and is outside the order | proposed by assistant: the order did not mention a license; if wrong, add one line and a file later |
+| D5 | A license file is added to the repository and the README names it; the user left the choice of license to the assistant because the project is public and open source | A license is the owner's choice and is outside the order | changed by the user, 2026-12-06 |
 
 Withdrawn: screenshots, a changelog, badges.
 

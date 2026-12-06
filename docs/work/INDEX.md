@@ -30,13 +30,7 @@
 
 ## Proposed decisions
 
-- [CI that builds a Windows installer](20261206-2157-windows-installer-ci/spec.md): D2 The installer is per-user: it installs under the user's program folder, needs no administrator rights, adds a Start menu shortcut and offers to start the program at the end
-- [CI that builds a Windows installer](20261206-2157-windows-installer-ci/spec.md): D6 The uninstaller does not delete a scheduled task made by the High or Highest levels, because that needs administrator rights; the README tells users to choose Off first
-- [README with usage details](20261206-2155-readme/spec.md): D5 No license file is added by this item, so the README says nothing about a license
-- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/spec.md): D2 Low starts the program from the current user's Run key, which Windows reads after the desktop appears; it needs no extra rights and runs at normal priority
-- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/spec.md): D3 High creates a scheduled task that starts at sign-in with the user's normal rights and a task priority above normal
-- [Start with Windows at a chosen priority from the tray menu](20261206-2150-startup-priority-menu/spec.md): D4 Highest creates a scheduled task that starts at sign-in with the highest run level and the task priority class High
-- [Shift, Ctrl or Alt plus CapsLock keeps the original CapsLock action](20261206-2147-modifier-capslock-passthrough/spec.md): D4 All three keys are checked by default
+None.
 
 ## Set aside
 
