@@ -1,109 +1,97 @@
 {
   "skills": {
     "loom-autopilot": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
       "computedHash": "c9acbdfe68d112b73e4f8920bb6ef620dae48a9662a3ec9b289c861b5069f63f",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-autopilot/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"
     },
     "loom-equip": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
-      "computedHash": "3338192cd7090ac737433d1578fc120d720d39ffecccbfb141b1dede0f7cb798",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
+      "computedHash": "a9ec9b85182e226b1504f915a73463f24c22b210d356227866f857911b7413a2",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-equip/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"
     },
     "loom-guide": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
       "computedHash": "af0dd972268dcb217770bcdbb5e8dc1904412cc805638847a47bfcb005860295",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-guide/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"
     },
     "loom-handoff": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
       "computedHash": "a6bdd9bad62161f9af97995175e197eeda2c3e0b89737ca4b4c199a30524c859",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-handoff/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"
     },
     "loom-implement": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
       "computedHash": "204a9ad808d80d6d673aa8b02926846bf90d18aaac8f7e735a48051d2aa5c1c7",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-implement/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"
     },
     "loom-interview": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
       "computedHash": "9a6134dc100d63a631224f0ce4443cf599627697f5850206588009cff9c8e4e9",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-interview/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"
     },
     "loom-prune-roadmap": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
       "computedHash": "06e23b5f2b9763e6d9b897e446c095bca9e71195f75b3d91c4d775bedafb828a",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-prune-roadmap/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"
     },
     "loom-research": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
       "computedHash": "3d337bcf9cd8369b48e0a5d06dc65a432d613a9b3c8187b608f5069976382e76",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-research/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"
     },
     "loom-review": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
       "computedHash": "06ab57b67b828fa0ee4bd350348b7c9ec8b102360c75faafc29a596ea62b1d09",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-review/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"
     },
     "loom-review-proposed": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
       "computedHash": "f6d55d1a40eb4713164d0687db63b45e9e54c03bc443f3a182ccd7d8debbb772",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-review-proposed/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"
     },
     "loom-roadmap": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
       "computedHash": "67139d40ee32b4e00939f85f9362c9fd0fe54751f7e9e7a538ba5f9e69a765cd",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-roadmap/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"
     },
     "loom-spec": {
-      "commit": "794ea649bfc6dcf019afb9738e95dd49c1dc781d",
+      "commit": "b81b4263eb6aeaa06061a53086fc06f310a6cb85",
       "computedHash": "9ab2e0ca95584f08bf5f6f18702e541dc5cde97cfb1ffaaf6ba3bed281c9bdf2",
       "installMode": "copy",
-      "ref": "v3.0.0",
       "skillPath": "skills/loom-spec/SKILL.md",
       "source": "nakorncode/loom",
       "sourceType": "github"

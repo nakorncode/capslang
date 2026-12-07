@@ -89,9 +89,8 @@ delete the folders of a locally created one: `.agents/skills/<name>/`, `.claude/
 For each skill to update, read the new version and get approval as in **add**, then run
 `npx --yes skills@1.10.0 update <name> -p -y`, run **check**, and show the diff.
 
-Do not run `update` on loom's own skills, the ones locked from `nakorncode/loom`: the skills CLI reports
-them as deleted upstream. To move them to a newer release, install the newer `loom-init` and run it, as
-the `loom-init` skill describes; setup keeps and names any edited copy.
+Do not run `update` on loom's own skills, the ones locked from `nakorncode/loom` or from a local clone of
+it. To refresh them, run `loom-init` again; setup names any edited copy before it installs.
 
 ## After any change
 
