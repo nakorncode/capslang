@@ -20,7 +20,7 @@ The package version is now 1.0.1, so a tag named v1.0.1 will pass the release wo
 
 | Acceptance | Proof | Evidence |
 |---|---|---|
-| Cargo.toml and Cargo.lock show version 1.0.1; build and tests pass | ran | task 01 (build); `cargo test` 19 passed, `cargo build --release` finished in this review |
+| Cargo.toml and Cargo.lock show version 1.0.1; build and tests pass | ran | evidence/task-01.md (build); `cargo test` 19 passed, `cargo build --release` finished in this review |
 | The built executable carries file version 1.0.1 | ran | evidence/file-version.txt |
 | The report lists the owner's push and tag commands and the checks after | person | The report is written when the item closes; the owner must confirm it lists the commands |
 | `node .loom/validate.mjs check` passes | ran | evidence/validate-check.txt |
