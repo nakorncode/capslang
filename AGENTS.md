@@ -1,6 +1,6 @@
 # capslang
 
-<!-- loom:start v:7 -->
+<!-- loom:start v:8 -->
 ## Working with loom
 
 Specs, tasks and decisions live in the repository. Chat in the user's language; write documents in
@@ -21,23 +21,19 @@ English.
 | run an order unattended, for an owner who leaves: a plain sentence, roadmap row ids or a work item id; marks only unsure choices proposed (none in full mode) | `loom-autopilot` |
 | review the proposed decisions an autopilot run left | `loom-review-proposed` |
 
+- Finish mode: commit-branch-merge
 - The interview is optional: a work item without one has its open questions settled by the model.
 - Documents: `docs/work/<id>/` (`spec.md`, `interview.md`, `tasks/NN-slug.md`, `review.md`,
   `questions.md`), `docs/decisions/`, `docs/research/`, `docs/handoff/`, `docs/ROADMAP.md`,
   `GLOSSARY.md`. `<id>` is `YYYYMMDD-HHmm-<slug>`.
-- A closed work item holds `report.md` and an `evidence/` folder. The owner's page `docs/work/INDEX.md`
-  lists the work items; regenerate it with `node .loom/validate.mjs index`.
 - Create only the files the current task needs, and keep loom's notes inside the work item. Leave
   documents and folders of other tools alone.
-- loom checks `docs/work/`, `docs/decisions/`, `docs/research/`, `docs/handoff/` and
-  `docs/ROADMAP.md`. A file there that does not follow the layout needs a line in `.loom/allow`, added
-  with the user's agreement.
-- `status` in frontmatter is the only record of progress. A closed work item keeps its spec, report,
-  evidence and questions file; closing deletes its interview, task files and review, and git history
-  keeps them.
-- After a work item's status changes, refresh the roadmap with `node .loom/validate.mjs roadmap`.
-- Check documents with `node .loom/validate.mjs check`.
-- Once per clone, enable the commit check: `git config core.hooksPath .loom/hooks`. This replaces the
-  hooks in the clone's own hooks folder; when it has some, add `node .loom/validate.mjs check --staged`
-  to its pre-commit hook instead.
+- `status` in frontmatter is the only record of progress. A task changes only the paths in its `owns`.
+  A closed work item keeps its spec and its report; closing deletes its interview, task files and
+  review, and git history keeps them.
+- Check a change with the command this file names for the repository; loom runs no script of its own.
 <!-- loom:end -->
+
+## Checking a change
+
+Run `cargo test --release` after a change to code or build files.

@@ -18,15 +18,13 @@ page to open, and what the owner should see.>
 1. <first step>
 2. <second step>
 
-## Proof
+## Checked
 
-<Copied from review.md, one row per acceptance item. The label says how far to trust the item: ran
-means a run showed it, read means it was checked by reading only, person means a person still has to
-check it.>
+<Copied from review.md, one line for each acceptance item. The label says how far to trust the item:
+ran means a run showed it, read means it was checked by reading only, person means a person still has
+to check it.>
 
-| Acceptance | Proof | Evidence |
-|---|---|---|
-| <acceptance item, as written in the spec> | <ran, read or person> | <for ran: evidence/<file> or task NN; for read or person: how it was checked, or what a person must do> |
+- <acceptance item, as written in the spec>: <ran, read or person>, <what was run or read, or what a person must do>
 
 ## Unsure choices
 
@@ -40,10 +38,10 @@ For each one: the choice in plain words, and what it costs if it is wrong. Or wr
 
 ## Needs you
 
-<Every row labelled person, and every command the owner has to run, such as a push or a pull request.
+<Every item labelled person, and every command the owner has to run, such as a push or a pull request.
 Or write None.>
 
 ## Lessons
 
-<Two lines. What slowed the work, and what should change in the skills, the checks or the repository
-rules. Or write None.>
+<Two lines. What slowed the work, and what should change in the skills or the repository rules. Or
+write None.>

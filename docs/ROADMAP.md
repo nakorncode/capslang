@@ -1,6 +1,6 @@
 # Roadmap
 
-Optional notes on what may come next. Status is written by `node .loom/validate.mjs roadmap`.
+Optional notes on what may come next. Status follows each row's Work and is written by hand.
 
 Highest id used: R12
 

@@ -13,7 +13,8 @@ starts no other skill.
 
 ## Read
 
-1. `.loom/config.json`: is loom set up?
+1. `AGENTS.md`: does it hold a loom block (between `<!-- loom:start` and `<!-- loom:end -->`)? That
+   means loom is set up.
 2. `docs/ROADMAP.md`: each row's Work and any `Set aside:` note under Notes.
 3. `docs/work/*/spec.md` and `interview.md`: the `status` of each work item, and an interview with no spec.
 4. `docs/work/*/questions.md`: any row whose status is `open`.
@@ -24,7 +25,7 @@ The first match wins:
 
 | State | Recommend |
 |---|---|
-| `.loom/config.json` is missing | `loom-init` |
+| no loom block in `AGENTS.md` | `loom-init` |
 | a roadmap row with a `Set aside:` note | `loom-autopilot <Rn>` |
 | a work item whose spec is `open` or `active`, or an interview with no spec | `loom-implement <id>` |
 | a questions file with an `open` row | `loom-review-proposed` |

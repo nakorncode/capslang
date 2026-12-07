@@ -31,7 +31,7 @@ container, a virtual machine or a sandbox runtime.
   budget-limited state. Documented; untried. Whether `codex exec` accepts a goal is unverified; try it.
 - Headless: `codex exec`. Documented; untried.
 - Permission: `codex exec --sandbox workspace-write`, with approvals set to `never`. Documented; untried.
-- Important: under the `workspace-write` sandbox, `.git` and the Git directory of a worktree are
+- Important: under the `workspace-write` sandbox, the `.git` directory is
   read-only. So commits cannot run unattended with approvals off, because loom commits in the work
   branch. Documented; untried.
 - Unverified: whether `--approve-for-me` lets commits through unattended. Run one commit with it first.

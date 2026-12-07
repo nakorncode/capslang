@@ -21,8 +21,7 @@ Adapted from mattpocock/skills (MIT).
 4. Leave out secrets, personal data and paths that exist only on this machine; the file is committed.
 5. Delete earlier `active` records for the same work in the same commit, after copying what still holds
    into this one; never leave a `superseded` record behind.
-6. Run `node .loom/validate.mjs check`, ask whether to commit, and give the user the file path to
-   pass to the next session.
+6. Ask whether to commit, and give the user the file path to pass to the next session.
 
 ## Picking a record up
 

@@ -21,7 +21,7 @@ Adapted from mattpocock/skills (MIT).
 The interview lives in `docs/work/<id>/interview.md`, `<id>` being `YYYYMMDD-HHmm-<slug>` from the
 current time. Continue the existing folder when the topic already has one; otherwise create it from
 `templates/interview.md` (beside this file). Update it after every round. When `docs/ROADMAP.md` has a row for this topic, put the work item id
-in its Work column and run `node .loom/validate.mjs roadmap`. Write it in English,
+in its Work column. Write it in English,
 recording each answer faithfully and translating it when the chat is in another language.
 
 ## Glossary

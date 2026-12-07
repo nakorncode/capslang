@@ -15,9 +15,9 @@ verdict: <pass | changes-required>
 
 ## Proof
 
-| Acceptance | Proof | Evidence |
+| Acceptance | Proof | How |
 |---|---|---|
-| <each acceptance item, as written in the spec> | <ran, read or person> | <for ran: evidence/<file> or task NN; for read or person: how it was checked, or what a person must do> |
+| <each acceptance item, as written in the spec> | <ran, read or person> | <what was run or read, or what a person must do> |
 
 ## Findings
 

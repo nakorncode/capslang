@@ -27,7 +27,7 @@ Adapted from mattpocock/skills (MIT).
    check waits for it.
 4. When it replaces an older record, restate in the new one what still holds and delete the older file
    in the same commit; never leave a `superseded` record behind.
-5. Run `node .loom/validate.mjs check`, and report the answer in a few lines with the file path.
+5. Report the answer in a few lines with the file path.
 
 ## Next step
 

@@ -58,12 +58,12 @@ Full mode differs in one thing: it marks no decision `proposed`. Every choice ge
 
 1. The main checkout must be on the default branch, found as `../loom-implement/SKILL.md` section 5
    says. Otherwise stop.
-2. Run `node .loom/validate.mjs roadmap`. Stop when it fails.
-3. Read the `finish` value as `../loom-implement/SKILL.md` section 5 describes. Never change
-   `.loom/config.json`. A single order or a single id runs under any of the four values. For several ids
-   the value must be `commit-branch-merge` or `commit-branch-merge-push`. Otherwise name the value and
-   ask the user for a merging value for this run, or for one id at a time. An unknown value stops the
-   run and asks, as loom-implement says.
+2. Read `docs/ROADMAP.md` when it exists, and stop when a row's Work names a folder that is missing.
+3. Read the finish mode as `../loom-implement/SKILL.md` section 5 describes. Never change the loom
+   block of the instruction file. A single order or a single id runs under any of the three modes. For
+   several ids the mode must be `commit-branch-merge`. Otherwise name the mode and ask the user for a
+   merging mode for this run, or for one id at a time. An unknown mode stops the run and asks, as
+   loom-implement says.
 4. Run `git status`. Record the paths that hold uncommitted changes. These are the user's changes, except
    the documents of a work item that this run continues, which are its own. Section 8 covers the user's
    changes on owned paths.
@@ -79,11 +79,11 @@ Full mode differs in one thing: it marks no decision `proposed`. Every choice ge
    table `ID | Item | Work | Status`. When the section is missing, add it before `## Not doing`, or before
    `## Notes` when that is missing too. When `docs/ROADMAP.md` is missing, create it from
    `../loom-roadmap/templates/roadmap.md`, with its example phase, example rows and example note removed
-   (a note that names no row fails the check) and `Highest id used` set to `R0`. The id follows the rule of `../loom-roadmap/SKILL.md`: `R<n>`, one higher than
+   and `Highest id used` set to `R0`. The id follows the rule of `../loom-roadmap/SKILL.md`: `R<n>`, one higher than
    `Highest id used`, which is then updated. The Item is the order in one line. The Work is `none`, or
-   the work item id for an id whose folder is on the default branch. The Status is `not started`. Run
-   `node .loom/validate.mjs roadmap`, stage `docs/ROADMAP.md` alone and commit it alone on the default
-   branch, as `docs: add roadmap row <Rn>`. Do this before the item starts, in every finish value. When
+   the work item id for an id whose folder is on the default branch. The Status is `not started`. Stage
+   `docs/ROADMAP.md` alone and commit it alone on the default branch, as `docs: add roadmap row <Rn>`.
+   Do this before the item starts, in every finish mode. When
    `docs/ROADMAP.md` already holds uncommitted changes that this run did not make, stop and ask.
 
 ## 3. Per item
@@ -104,9 +104,9 @@ depend on a set-aside row (section 8).
    - In the default mode, a choice the run is at least 75 percent sure of gets the source `assistant`.
      A less sure one, a real toss-up between options, gets a source starting with `proposed`.
    - In full mode, every choice gets the source `assistant`.
-   - The finish value is the one checked in section 2. The run does not rebase a moved default branch,
+   - The finish mode is the one checked in section 2. The run does not rebase a moved default branch,
      except as section 9 allows.
-4. Set the row's Work in `docs/ROADMAP.md` to the work item id, and run `node .loom/validate.mjs roadmap`.
+4. Set the row's Work in `docs/ROADMAP.md` to the work item id and its Status to match.
 5. Follow `../loom-implement/SKILL.md`: section 1 to open the item, section 2 to pick tasks, section 3 to
    work each task and section 4 to review. A blocked task is set aside under section 8 and does not stop
    the run.
@@ -115,33 +115,25 @@ depend on a set-aside row (section 8).
 ## 4. Subagents
 
 Subagents follow the Agents section of `../loom-implement/SKILL.md`, and its section 4 for the review.
-Delegate a task to one subagent, and finish a small task directly. Tasks run side by side only as the
-parallel section of that skill describes, up to its cap, each subagent in its own task worktree; with
-one task ready, or a harness that cannot run subagents in parallel, work one task at a time. No subagent
-starts another subagent. The lead writes the spec, makes every decision, runs the status changes,
-evidence, commits and verify commands (a parallel subagent runs verify and commits only in its own task
-worktree, and the lead merges with `task-merge`), and makes the merge. A task that fails its check once
-is done by the lead. A blocking review
+Delegate a task to one subagent, and finish a small task directly. Tasks run one at a time. No subagent
+starts another subagent. The lead writes the spec, makes every decision, runs the status changes and
+commits, and makes the merge. A task that fails its check once is done by the lead. A blocking review
 finding becomes a new task file, as `../loom-implement/SKILL.md` section 4 says.
 
 ## 5. Review, close and finish
 
 A review passes when its verdict is `pass`. Then close the item once, as
-`../loom-implement/SKILL.md` section 4 describes for a pass, with its `report` and `close` commands.
-Then finish it with the value of section 2: run the script's `finish <id> --no-push`, as section 5 of that
-skill describes, so the run never pushes. The script rebases a moved default branch by itself, so before
-a merging value check `git merge-base --is-ancestor <default> loom/<id>`; when it fails and section 9 does
-not allow the rebase, stop as below. What each value does:
+`../loom-implement/SKILL.md` section 4 describes for a pass. Then finish it with the mode of section 2,
+as section 5 of that skill describes, so the run never pushes. Before a merging mode check
+`git merge-base --is-ancestor <default> loom/<id>`; when it fails and section 9 does not allow the
+rebase, stop as below. What each mode does:
 
-- `do-nothing`: leave everything uncommitted in the worktree folder. Name that folder and the uncommitted
-  paths in the report.
+- `do-nothing`: leave everything uncommitted on the work branch. Name the uncommitted paths in the
+  report.
 - `commit-branch`: keep the branch and print the push command for the owner to run. Never push.
 - `commit-branch-merge`: merge by fast-forward under the merge rules of `../loom-implement/SKILL.md`
   section 5 before the next row starts. Print the push command for the owner, with the commits it would
   publish.
-- `commit-branch-merge-push`: merge as `commit-branch-merge` does, including its stops. The push-only
-  stops of loom-implement do not apply. Then do not push: print `git push <remote> <default>` and list the
-  commits that `git log <remote>/<default>..<default>` shows after the merge.
 
 A conflict, or a moved default branch, at a merge is a hard stop (section 8), unless section 9 allows the
 rebase.
@@ -149,7 +141,7 @@ rebase.
 ## 6. questions.md
 
 An item with a `proposed` row gets its questions file as the section `### questions.md` of
-`../loom-implement/SKILL.md` says, in every finish value that commits; `finish` writes it. Full mode writes none, because it
+`../loom-implement/SKILL.md` says, in every finish mode that commits. Full mode writes none, because it
 marks no row `proposed`. The run adds nothing to that rule.
 
 ## 7. Status line
@@ -159,8 +151,8 @@ After every step, print exactly one line in this shape:
 `autopilot: done <ids> | blocked <ids or none> | next <id or none> | stop <reason or none>`
 
 `done` lists the named rows whose work item is closed after a passing review and finished under the
-finish value. Under `commit-branch` and `do-nothing` the default branch never shows that: read the spec's
-`status: done` on the work branch or in its worktree. `blocked` lists the rows set aside under
+finish mode. Under `commit-branch` and `do-nothing` the default branch never shows that: read the spec's
+`status: done` on the work branch. `blocked` lists the rows set aside under
 section 8 and the rows skipped because they depend on one of them, or `none`. `stop` names the
 run-ending stop of section 8 and the row it stopped on, or `none`. `stop` is for run-ending stops only.
 When `stop` is not `none`, `next` is `none`, because the run does not go on. Otherwise `next` names the
@@ -187,16 +179,14 @@ Run-ending stops end the run in both modes. Report the state and start no furthe
 Set aside. A blocked item does not end the run. This covers a task blocked after two failed attempts, and
 a task that needs a change outside its owned paths, which the run marks blocked instead of asking. Then:
 
-1. On the work branch `loom/<id>`, in its worktree folder, commit the task file with its status
-   `blocked` and its notes under `## Notes`. Partial work may stay uncommitted there. Keep the branch and
-   the worktree. Never merge the branch.
+1. On the work branch `loom/<id>`, commit the task file with its status `blocked` and its notes under
+   `## Notes`. Partial work may be committed there as a work-in-progress commit. Keep the branch, switch
+   the checkout back to the default branch, and never merge the branch.
 2. On the default branch, in the main checkout, add to `docs/ROADMAP.md` one line that starts with
    `Set aside:` under `## Notes`, below the `### R<n>` heading of the row. Create the heading when it is
    missing. The line names the work branch `loom/<id>` and the reason. The row's Work stays `none`,
    unless the work item folder is on the default branch.
-3. Run `node .loom/validate.mjs index`. Run
-   `node .loom/validate.mjs check`. Commit the roadmap and the pages alone, as `docs: set aside <id>`.
-   Stage only those paths.
+3. Commit the roadmap alone, as `docs: set aside <id>`. Stage only that path.
 4. Continue only with rows that do not depend on the set-aside row. Judge the dependence from the rows'
    Items, notes, specs and owned paths. When unsure, the row depends. A dependent row is not run; it is
    listed as blocked in the status line.
@@ -214,8 +204,7 @@ waiting row runs after the one it waits for.
 ## 9. Running again
 
 Running autopilot again on the same rows continues each row from its stage. Read the stage from the
-files on the default branch, the main checkout and the work branch `loom/<id>` with its worktree
-`.loom/worktrees/<id>`:
+files on the default branch and on the work branch `loom/<id>`:
 
 - no work item yet: a new row, section 3;
 - an interview and no spec: write the spec from the interview, section 3;
@@ -223,25 +212,23 @@ files on the default branch, the main checkout and the work branch `loom/<id>` w
 - every task done and no review: the review of section 4 of that skill;
 - review `pass` and not merged: close and finish, section 5;
 - spec `done` on the default branch: done, skipped;
-- under `commit-branch` or `do-nothing`, spec `done` only on the work branch or in its worktree: finished
-  and waiting for the owner, skipped.
+- under `commit-branch` or `do-nothing`, spec `done` only on the work branch: finished and waiting for
+  the owner, skipped.
 
-Unmerged work is found on its work branch and in its worktree; `../loom-implement/SKILL.md` section 1
-resumes the worktree. Done rows are skipped.
+Unmerged work is found on its work branch; `../loom-implement/SKILL.md` section 1 switches to it. Done
+rows are skipped.
 
 A continued item gets its blocked task set back to `open`, for one new try. The change is committed on
-the work branch. Partial work that the earlier run left uncommitted in that worktree is the run's own, so
+the work branch. Partial work that the earlier run left uncommitted on that branch is the run's own, so
 it is not a change the run did not make, and nothing is asked about it. A claimed task that section 2 of
 `../loom-implement/SKILL.md` calls possibly your own interrupted run is resumed without asking; a task
 that someone else holds stays theirs.
 
-When a continued branch is behind the default branch, rebase it in its worktree under the rebase rule of
-`../loom-implement/SKILL.md` section 5, at the latest before its review. A rebase needs a clean worktree:
-when the worktree is clean as the item is continued, rebase before the first open task, so that the task
-sees what has merged since; otherwise rebase after the last task is committed. The `verify` commands of
-that rule run only for the tasks that are `done`. After the last task and before the review, remove the
-row's `Set aside:` line on that branch, run `node .loom/validate.mjs index`,
-because the owner's page lists that line, commit the change with the page, and review the
+When a continued branch is behind the default branch, rebase it under the rebase rule of
+`../loom-implement/SKILL.md` section 5, at the latest before its review. A rebase needs a clean working
+tree: when it is clean as the item is continued, rebase before the first open task, so that the task
+sees what has merged since; otherwise rebase after the last task is committed. After the last task and
+before the review, remove the row's `Set aside:` line on that branch, commit the change, and review the
 item again before it merges. A `do-nothing` run commits no task, so it neither rebases nor removes the
 line; its report's `Needs you` section names the line to delete after the owner merges. Without a
 set-aside row or a continued branch, a moved default branch or a conflict at merge stays a hard stop, as
@@ -263,11 +250,9 @@ Finish with:
   continue it: `loom-autopilot <ids>`;
 - every `proposed` decision of each item, so the user can check it, and the `assistant` decisions for
   information;
-- the command left to the owner for the finish value used: the push command under `commit-branch` and
-  `commit-branch-merge`, the push command and the commits it would publish under
-  `commit-branch-merge-push`, or the worktree folder under `do-nothing`. The `Needs you` section of each
-  report names the same command;
-- the owner's page `docs/work/INDEX.md`, which lists the finished items and the set-aside notes.
+- the command left to the owner for the finish mode used: the push command under `commit-branch`, the
+  push command and the commits it would publish under `commit-branch-merge`, or the uncommitted paths
+  under `do-nothing`. The `Needs you` section of each report names the same command.
 
 Summarise the report in the user's language. Say that a stacked run is reverted in that commit order,
 newest first. An item with a `proposed` row can be reverted with `loom-review-proposed`, and only after

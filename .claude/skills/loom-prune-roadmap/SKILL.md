@@ -13,8 +13,8 @@ removed row, so this skill removes without asking. Chat in the user's language; 
 
 ## Prune
 
-Run `node .loom/validate.mjs roadmap` first, so that the Status of every row follows its work item. Read
-`docs/ROADMAP.md` and the shape rules of `../loom-roadmap/SKILL.md`. When the roadmap is missing or no row
+Read `docs/ROADMAP.md` and the shape rules of `../loom-roadmap/SKILL.md`, and check the Status of each
+row against its work item's spec, as `../loom-roadmap/SKILL.md` describes. When the roadmap is missing or no row
 is `done` or `dropped`, say so and stop. Otherwise work in this order:
 
 1. Choose the rows to remove. Remove each row whose Status is `done` or `dropped`. A row of any other
@@ -33,9 +33,7 @@ A note under `## Notes` needs a `### R<n>` heading of a row that remains.
 
 ## Close
 
-Run `node .loom/validate.mjs roadmap`, then `node .loom/validate.mjs index`, then
-`node .loom/validate.mjs check`, and fix what the check reports. Commit `docs/ROADMAP.md` as
-`docs: prune the roadmap`, with `docs/work/INDEX.md` in the same commit when `index` changed it.
+Commit `docs/ROADMAP.md` as `docs: prune the roadmap`.
 
 Tell the user, in a few lines, which rows and sections were removed, which ideas moved and where, and
 which done rows stayed and why.

@@ -20,8 +20,11 @@ when the user wants one. Chat in the user's language; the roadmap is English.
   update that line with every new row, and add it when it is missing. Ids are never reused or renumbered, so an inserted row keeps
   its new number wherever it sits.
 - `Work` is the work item id, or `none` (not started), `deferred` or `dropped`.
-- `Status` is written by `node .loom/validate.mjs roadmap`; never edit it by hand. In a new row write
-  `not started` and run the command.
+- `Status` follows `Work`, and you write it by hand whenever you change `Work` or find that a work
+  item's spec changed: `none` is `not started`, `deferred` and `dropped` are themselves; a work item id
+  is `interviewing` when its folder has no `spec.md`, otherwise `specified` for a spec with
+  `status: open`, `in progress` for `active`, `done` for `done` and `dropped` for `dropped`. In a new row
+  write `not started`.
 - `## Notes` at the end holds an optional short `### R<n>` section per item. Detail belongs in the
   item's interview.
 - `loom-autopilot` adds a row for a plain-sentence order under `## Orders`, the section before
@@ -42,7 +45,8 @@ propose phases and an order, mark your proposal as such, and ask before writing 
 
 ## Show
 
-Answer what is done, in progress and not started from the table, after refreshing it.
+Answer what is done, in progress and not started from the table, after checking each row's Status
+against its work item's spec and correcting it by hand.
 
 ## Next
 
@@ -76,8 +80,7 @@ Run with no item named. Recommend and change nothing: no folder, no row and no s
 
 ## After any change
 
-Run `node .loom/validate.mjs roadmap`. Run `node .loom/validate.mjs index` too, because the owner's page lists the `Set aside:` notes. Then run
-`node .loom/validate.mjs check`, show what changed, and ask whether to commit.
+Check the Status of each row you touched, show what changed, and ask whether to commit.
 
 ## Next step
 

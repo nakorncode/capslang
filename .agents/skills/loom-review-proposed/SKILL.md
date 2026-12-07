@@ -54,9 +54,7 @@ Act on what the reply means. Ask in plain chat only about a row whose answer is 
   When the new decision needs work, name the row and offer a follow-up task file in `tasks/`; write it
   only on a yes.
 
-Then run `node .loom/validate.mjs index`, so the owner page follows, and then `node .loom/validate.mjs check`.
-Commit exactly the files you wrote, with `docs/work/INDEX.md` when it changed, as one commit,
-`docs: record the review of proposed decisions`. When one of them already held uncommitted changes
+Commit exactly the files you wrote as one commit, `docs: record the review of proposed decisions`. When one of them already held uncommitted changes
 before you wrote it, ask before committing. Report what each `S` number now says and the commit.
 
 ## Revert
@@ -73,21 +71,15 @@ marks for revert; settle the revert first. An earlier commit of this skill that 
 2. Revert them newest first, one revert commit each, with `git revert --no-edit <hash>`. Resolve a
    conflict only when it is a text conflict in which the two sides change different lines or hunks,
    with no overlap, as when a later work item changed the roadmap row next to the reverted one; then
-   `git add` the file. A conflict in the generated pages `docs/work/INDEX.md` and
-   `docs/decisions/INDEX.md`, which later work items also change, is not merged by hand. Before
-   `git revert --continue`, in this order: resolve and `git add` the other files; when this revert
-   removes the item's `spec.md`, remove its `questions.md` with `git rm`, because the commit check
-   runs now and refuses that file without a spec; run `node .loom/validate.mjs index` and `git add`
-   the pages. Then run `git revert --continue`. When it answers that there is nothing to commit, the
-   rebuilt pages already hold the result: run `git revert --skip` and go on with the next commit. Any
-   other conflict, such as overlapping hunks, a binary file or a modified file that the other side
-   deleted, stops the revert: report it and do not force through it.
+   `git add` the file. Any other conflict, such as overlapping hunks, a binary file or a modified file
+   that the other side deleted, stops the revert: report it and do not force through it. When this
+   revert removes the item's `spec.md`, remove its `questions.md` with `git rm` before
+   `git revert --continue`, because that file has no meaning without a spec. Then run
+   `git revert --continue`. When it answers that there is nothing to commit, run `git revert --skip`
+   and go on with the next commit.
 3. When the work item folder no longer holds `spec.md` after the reverts, remove its `questions.md` with
-   `git rm` when that file is still there: that file was committed after the listed commits, and the
-   check refuses it without a spec. Run `node .loom/validate.mjs index`, so the owner page follows,
-   then `node .loom/validate.mjs check`, and show the output. When `docs/work/INDEX.md` changed, commit
-   it as `docs: refresh the owner page`. A removed `questions.md` goes into that commit, which is made
-   for the removal alone when the page did not change.
+   `git rm` when that file is still there: that file was committed after the listed commits. Commit
+   the removal as `docs: remove the questions of a reverted work item`.
 4. Say which commits were reverted and which were skipped, and leave the row's status as it was.
 
 Never push. Never open a pull request. Never run a revert on a work item the user did not name in the
@@ -96,12 +88,11 @@ turn that says yes.
 ## Writes
 
 This skill writes only inside the work item folders it reads: `spec.md`, `questions.md` and a
-follow-up task file in `tasks/` when the user asks for one. It writes no other file, except the generated owner page
-`docs/work/INDEX.md`, which it regenerates with `node .loom/validate.mjs index`. It does not create
+follow-up task file in `tasks/` when the user asks for one. It writes no other file. It does not create
 `questions.md`: loom-implement writes it when a work item with `proposed` rows closes, under autopilot too.
 
 A revert is the exception: it changes what the reverted commits touched, including a conflict that the
-Revert section lets it resolve, and both generated pages.
+Revert section lets it resolve.
 
 ## Next step
 
