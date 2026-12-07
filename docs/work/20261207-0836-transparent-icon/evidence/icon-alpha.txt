@@ -1,0 +1,16 @@
+size 7881 reserved 0 type 1 n 7
+ico 16 16 bpp 32 off 118 sz 401 inrange true png 16x16 ct 6 tl 0 tr 0 bl 0 centre 255 transp% 37.9 
+ico 24 24 bpp 32 off 519 sz 508 inrange true png 24x24 ct 6 tl 0 tr 0 bl 0 centre 255 transp% 38.7 
+ico 32 32 bpp 32 off 1027 sz 513 inrange true png 32x32 ct 6 tl 0 tr 0 bl 0 centre 255 transp% 42.5 
+ico 48 48 bpp 32 off 1540 sz 769 inrange true png 48x48 ct 6 tl 0 tr 0 bl 0 centre 255 transp% 41.8 
+ico 64 64 bpp 32 off 2309 sz 813 inrange true png 64x64 ct 6 tl 0 tr 0 bl 0 centre 255 transp% 42.9 
+ico 128 128 bpp 32 off 3122 sz 1545 inrange true png 128x128 ct 6 tl 0 tr 0 bl 0 centre 255 transp% 43.4 
+ico 256 256 bpp 32 off 4667 sz 3214 inrange true png 256x256 ct 6 tl 0 tr 0 bl 0 centre 255 transp% 43.6 
+end 7881 filelen 7881
+variant-05-bubble-flat-128.png 128x128 ct 6 tl 0 centre 255 transp% 43.4
+variant-05-bubble-flat-16.png 16x16 ct 6 tl 0 centre 255 transp% 37.9
+variant-05-bubble-flat-24.png 24x24 ct 6 tl 0 centre 255 transp% 38.7
+variant-05-bubble-flat-256.png 256x256 ct 6 tl 0 centre 255 transp% 43.6
+variant-05-bubble-flat-32.png 32x32 ct 6 tl 0 centre 255 transp% 42.5
+variant-05-bubble-flat-48.png 48x48 ct 6 tl 0 centre 255 transp% 41.8
+variant-05-bubble-flat-64.png 64x64 ct 6 tl 0 centre 255 transp% 42.9

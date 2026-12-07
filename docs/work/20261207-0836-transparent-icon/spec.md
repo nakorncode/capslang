@@ -1,6 +1,6 @@
 ---
 id: 20261207-0836-transparent-icon
-status: active
+status: done
 created: 2026-12-07T08:36:05+07:00
 kind: fix
 ---
@@ -23,8 +23,8 @@ Withdrawn: adding a background tile to the logo; changing the build script.
 
 ## Acceptance
 
-- [ ] assets/capslang.ico holds the same seven sizes, and the corner pixel of its 256 and 32 pixel images has alpha 0 while the logo's own pixels are opaque.
-- [ ] logos/capslang/exports holds transparent pictures of the chosen logo.
+- [x] assets/capslang.ico holds the same seven sizes, and the corner pixel of its 256 and 32 pixel images has alpha 0 while the logo's own pixels are opaque.
+- [x] logos/capslang/exports holds transparent pictures of the chosen logo.
 - [ ] `cargo build --release` passes and the executable shows the transparent icon (checked by hand in Explorer and the tray).
 
 ## Out of scope

@@ -4,6 +4,7 @@
 
 ## Finished
 
+- [Transparent program icon](20261207-0836-transparent-icon/report.md)
 - [Prepare version 1.0.0 and its release page](20261206-2237-release-1-0-0/report.md)
 - [CapsLang logo as the program icon](20261206-2231-program-icon/report.md)
 - [Clearer submenu for Shift, Ctrl and Alt with CapsLock](20261206-2216-modifier-submenu/report.md)
@@ -17,6 +18,7 @@
 
 ## Needs a person
 
+- [Transparent program icon](20261207-0836-transparent-icon/report.md): `cargo build --release` passes and the executable shows the transparent icon (checked by hand in Explorer and the tray)
 - [Prepare version 1.0.0 and its release page](20261206-2237-release-1-0-0/report.md): release.yml triggers on v plus three numbers, contents write only, checks tag against version, builds installer, creates release with installer
 - [Prepare version 1.0.0 and its release page](20261206-2237-release-1-0-0/report.md): Report lists the owner's commands and Actions checks
 - [CapsLang logo as the program icon](20261206-2231-program-icon/report.md): The built executable shows the logo as its file icon
