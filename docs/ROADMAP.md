@@ -2,7 +2,7 @@
 
 Optional notes on what may come next. Status is written by `node .loom/validate.mjs roadmap`.
 
-Highest id used: R11
+Highest id used: R12
 
 ## Core
 
@@ -24,6 +24,12 @@ Highest id used: R11
 | R6 | CI that builds a Windows installer | 20261206-2157-windows-installer-ci | done |
 | R8 | Add an MIT license file and name it in README.md and the Cargo manifest | 20261206-2207-mit-license | done |
 | R7 | Prepare the push to nakorncode/capslang as v1.0.0 with a downloadable release page linked from README.md | 20261206-2237-release-1-0-0 | done |
+
+## Orders
+
+| ID | Item | Work | Status |
+|---|---|---|---|
+| R12 | Set the package version to 1.0.1 for the transparent icon fix so a new tag v1.0.1 can publish a release whose installer has the transparent icon | none | not started |
 
 ## Notes
 
