@@ -1,6 +1,6 @@
 ---
 id: 20261207-0842-version-1-0-1
-status: active
+status: done
 created: 2026-12-07T08:42:53+07:00
 kind: chore
 ---
@@ -23,10 +23,10 @@ Withdrawn: a changelog file; deleting or re-creating the v1.0.0 tag.
 
 ## Acceptance
 
-- [ ] Cargo.toml and Cargo.lock show version 1.0.1, and `cargo build --release` and `cargo test` pass.
-- [ ] The built executable carries file version 1.0.1.
+- [x] Cargo.toml and Cargo.lock show version 1.0.1, and `cargo build --release` and `cargo test` pass.
+- [x] The built executable carries file version 1.0.1.
 - [ ] The report lists the exact commands the owner runs to push main and the tag v1.0.1, and the checks to make afterwards.
-- [ ] `node .loom/validate.mjs check` passes.
+- [x] `node .loom/validate.mjs check` passes.
 
 ## Out of scope
 

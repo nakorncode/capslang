@@ -4,6 +4,7 @@
 
 ## Finished
 
+- [Version 1.0.1 for the transparent icon fix](20261207-0842-version-1-0-1/report.md)
 - [Transparent program icon](20261207-0836-transparent-icon/report.md)
 - [Prepare version 1.0.0 and its release page](20261206-2237-release-1-0-0/report.md)
 - [CapsLang logo as the program icon](20261206-2231-program-icon/report.md)
@@ -18,6 +19,7 @@
 
 ## Needs a person
 
+- [Version 1.0.1 for the transparent icon fix](20261207-0842-version-1-0-1/report.md): The report lists the owner's push and tag commands and the checks after
 - [Transparent program icon](20261207-0836-transparent-icon/report.md): `cargo build --release` passes and the executable shows the transparent icon (checked by hand in Explorer and the tray)
 - [Prepare version 1.0.0 and its release page](20261206-2237-release-1-0-0/report.md): release.yml triggers on v plus three numbers, contents write only, checks tag against version, builds installer, creates release with installer
 - [Prepare version 1.0.0 and its release page](20261206-2237-release-1-0-0/report.md): Report lists the owner's commands and Actions checks

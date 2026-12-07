@@ -1,0 +1,3 @@
+PS> (Get-Item targetelease\CapsLang.exe).VersionInfo | Format-List FileVersion,ProductVersion
+FileVersion    : 1.0.1
+ProductVersion : 1.0.1
