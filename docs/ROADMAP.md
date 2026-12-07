@@ -29,7 +29,7 @@ Highest id used: R12
 
 | ID | Item | Work | Status |
 |---|---|---|---|
-| R12 | Set the package version to 1.0.1 for the transparent icon fix so a new tag v1.0.1 can publish a release whose installer has the transparent icon | none | not started |
+| R12 | Set the package version to 1.0.1 for the transparent icon fix so a new tag v1.0.1 can publish a release whose installer has the transparent icon | 20261207-0842-version-1-0-1 | in progress |
 
 ## Notes
 
