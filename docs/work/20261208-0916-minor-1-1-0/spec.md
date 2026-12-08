@@ -1,6 +1,6 @@
 ---
 id: 20261208-0916-minor-1-1-0
-status: active
+status: done
 created: 2026-12-08T09:16:00+07:00
 kind: feature
 ---

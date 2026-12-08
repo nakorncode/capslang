@@ -2,7 +2,7 @@
 
 Optional notes on what may come next. Status follows each row's Work and is written by hand.
 
-Highest id used: R12
+Highest id used: R13
 
 ## Core
 
@@ -30,6 +30,7 @@ Highest id used: R12
 | ID | Item | Work | Status |
 |---|---|---|---|
 | R12 | Set the package version to 1.0.1 for the transparent icon fix so a new tag v1.0.1 can publish a release whose installer has the transparent icon | 20261207-0842-version-1-0-1 | done |
+| R13 | Minor version 1.1.0 with a tight program icon and a disabled About line with the version in the tray menu | 20261208-0916-minor-1-1-0 | done |
 
 ## Notes
 
