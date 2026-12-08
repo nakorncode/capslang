@@ -12,9 +12,9 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     AppendMenuW, CreatePopupMenu, CreateWindowExW, DefWindowProcW, DestroyMenu, DispatchMessageW,
     GetCursorPos, GetMessageW, GetSystemMetrics, HICON, LoadIconW, LoadImageW, PostMessageW,
     PostQuitMessage, RegisterClassW, RegisterWindowMessageW, SetForegroundWindow, TrackPopupMenu,
-    TranslateMessage, IDI_APPLICATION, IMAGE_ICON, LR_DEFAULTCOLOR, MF_CHECKED, MF_POPUP, MF_STRING,
-    MSG, SM_CXSMICON, SM_CYSMICON, TPM_RIGHTBUTTON, WM_APP, WM_COMMAND, WM_CONTEXTMENU, WM_NULL,
-    WM_RBUTTONUP, WNDCLASSW,
+    TranslateMessage, IDI_APPLICATION, IMAGE_ICON, LR_DEFAULTCOLOR, MF_CHECKED, MF_GRAYED, MF_POPUP,
+    MF_SEPARATOR, MF_STRING, MSG, SM_CXSMICON, SM_CYSMICON, TPM_RIGHTBUTTON, WM_APP, WM_COMMAND,
+    WM_CONTEXTMENU, WM_NULL, WM_RBUTTONUP, WNDCLASSW,
 };
 
 /// Callback message the notification-area icon sends to the hidden window.
@@ -104,6 +104,10 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
 
 unsafe fn show_menu(hwnd: HWND) {
     let menu = CreatePopupMenu();
+    // Disabled and read-only: it sends no WM_COMMAND and opens no dialog.
+    let about = wide(&format!("About CapsLang {}", env!("CARGO_PKG_VERSION")));
+    AppendMenuW(menu, MF_STRING | MF_GRAYED, 0, about.as_ptr());
+    AppendMenuW(menu, MF_SEPARATOR, 0, null());
     let check = if keyboard::is_enabled() { MF_CHECKED } else { 0 };
     AppendMenuW(menu, MF_STRING | check, ENABLED_ID as usize, wide("Enable CapsLang").as_ptr());
     let modifier_menu = CreatePopupMenu();
