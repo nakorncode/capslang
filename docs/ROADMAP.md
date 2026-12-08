@@ -30,7 +30,7 @@ Highest id used: R13
 | ID | Item | Work | Status |
 |---|---|---|---|
 | R12 | Set the package version to 1.0.1 for the transparent icon fix so a new tag v1.0.1 can publish a release whose installer has the transparent icon | 20261207-0842-version-1-0-1 | done |
-| R13 | Minor version 1.1.0 with a tight program icon and a disabled About line with the version in the tray menu | 20261208-0916-minor-1-1-0 | done |
+| R13 | Patch version 1.0.2 with a tight program icon and a disabled About line with the version in the tray menu | 20261208-0916-minor-1-1-0 | done |
 
 ## Notes
 
