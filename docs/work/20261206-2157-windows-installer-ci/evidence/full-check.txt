@@ -1,3 +1,0 @@
-node .loom/validate.mjs check
-loom: documents ok
-exit 0
