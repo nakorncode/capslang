@@ -1,5 +1,5 @@
 ---
-status: active
+status: done
 created: 2026-12-30T17:16:00+07:00
 ---
 
@@ -43,4 +43,16 @@ apps and games, and it must be possible to turn it off. Research:
 - [x] T2 Draw the pill and show it in a layered window. Files: `src/render.rs`, `src/overlay.rs`, `src/main.rs` (module lines), `Cargo.toml`. Check: `cargo test --release`, and look at the rendered pictures.
 - [x] T3 Indicator thread, CapsLock hook call, tray entry and README. Files: `src/indicator.rs`, `src/keyboard.rs`, `src/tray.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`.
 - [x] T4 Request the switch from the focused window; show the pill after Alt+Shift and after a click; tray entry "Show on click". Files: `src/keyboard.rs`, `src/indicator.rs`, `src/tray.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`.
-- [ ] T5 Fix the pill in the Start menu search, terminals, elevated windows and LINE, from what a caret probe reports there. Files: `src/target.rs`, `src/uia.rs`, `src/overlay.rs`, `src/indicator.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`, and by hand.
+- [x] T5 Fix the pill in the Start menu search, terminals, elevated windows and LINE, from what a caret probe reports there. Files: `src/target.rs`, `src/uia.rs`, `src/overlay.rs`, `src/indicator.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`, and by hand.
+
+## Result
+
+CapsLang 1.1.0 has the language indicator: a macOS-style pill after CapsLock, Alt+Shift or a left click, with tray entries to turn it on and to turn off showing on click. It is off by default. A CapsLock switch now reaches Windows text boxes.
+
+- ran: `cargo test --release` passes and the release executable is under 300 KB
+- looked at: rendered pictures of the pill in both themes
+- by hand, reported by the owner: the first build works well in browsers
+- not reported: the build with the Terminal, Start search and LINE fixes, the full-screen case and the setting surviving a restart; the owner asked to close and release
+- not supported: apps that report no caret (Zed, OpenCode desktop)
+- unverified: windows running as administrator, when CapsLang itself does not
+
