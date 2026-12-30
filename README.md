@@ -21,7 +21,7 @@ Right-click the CapsLang icon to open the menu. CapsLang saves every setting for
 | Menu item | Purpose | Default |
 |---|---|---|
 | **Enable CapsLang** | Turns the language change on or off. While it is off, CapsLock works as it normally does. | On |
-| **Show language indicator** | Turns the small language pill on or off. See [Language indicator](#language-indicator). | On |
+| **Show language indicator** | Turns the small language pill on or off. See [Language indicator](#language-indicator). | Off |
 | **Show on click** | Shows the language pill when you left-click, so you can see the current language. It is greyed out while **Show language indicator** is off. See [Language indicator](#language-indicator). | On |
 | **Use normal Caps Lock when holding** | Opens a submenu with **Shift**, **Ctrl** and **Alt**. For each key that is checked, holding that key while you press CapsLock turns capital letters on or off instead of changing the language. You can check any number of keys. | All checked |
 | **Start with Windows** | Starts CapsLang automatically when you sign in. Choose one of the options described below. | Off |
@@ -45,7 +45,7 @@ After you press CapsLock, or release Alt+Shift, a small pill appears next to the
 
 When you left-click, the pill also appears with the current language, without the sliding highlight. This is turned off by unchecking **Show on click** in the tray menu. A click shortly after a key switch (within half a second) does not show the pill.
 
-The pill appears only where the program can find the text cursor. It stays hidden in full-screen and borderless windows, in presentation mode, and when the mouse pointer is confined to a window. To turn it off, uncheck **Show language indicator** in the tray menu.
+The pill is off by default; turn it on with **Show language indicator** in the tray menu. It appears only where the program can find the text cursor, so some apps with their own user interface toolkit, such as Zed and OpenCode desktop, show no pill. It stays hidden in full-screen and borderless windows, in presentation mode, and when the mouse pointer is confined to a window. To turn it off, uncheck **Show language indicator** in the tray menu.
 
 ## Build from source
 

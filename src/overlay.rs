@@ -28,6 +28,18 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
 
 /// Window class of the indicator.
 const CLASS_NAME: &str = "CapsLangIndicator";
+/// Least height of a caret, in pixels at 100% scale.
+const MIN_LINE_DIP: f32 = 18.0;
+
+/// Gives a caret at least the height of a line of text. Some apps (LINE) report a 2 pixel caret at
+/// the top of the line, and a pill placed below that covers what is being typed.
+pub fn line_box(caret: RECT, scale: f32) -> RECT {
+    let least = (MIN_LINE_DIP * scale).round() as i32;
+    RECT {
+        bottom: caret.bottom.max(caret.top.saturating_add(least)),
+        ..caret
+    }
+}
 
 /// Places the picture so its capsule is centred on the caret, `gap` below the caret. The capsule
 /// goes above the caret when it would leave the work area, and is kept inside the work area
@@ -222,7 +234,7 @@ fn wide(text: &str) -> Vec<u16> {
 
 #[cfg(test)]
 mod tests {
-    use super::place;
+    use super::{line_box, place};
     use windows_sys::Win32::Foundation::RECT;
 
     fn rect(left: i32, top: i32, right: i32, bottom: i32) -> RECT {
@@ -246,6 +258,12 @@ mod tests {
         right: 1920,
         bottom: 1080,
     };
+
+    #[test]
+    fn overlay_line_box_lengthens_only_a_short_caret() {
+        assert_eq!(line_box(rect(10, 100, 12, 102), 1.5).bottom, 127);
+        assert_eq!(line_box(rect(10, 100, 12, 140), 1.5).bottom, 140);
+    }
 
     #[test]
     fn overlay_place_puts_capsule_below_caret_centred() {

@@ -338,6 +338,7 @@ impl State {
         let caret = target::caret_rect()?;
         let langs = target::languages()?;
         let (work, scale) = overlay::monitor_for(&caret);
+        let caret = overlay::line_box(caret, scale);
         let current = langs.current;
         let shown = Shown {
             window: unsafe { GetForegroundWindow() },

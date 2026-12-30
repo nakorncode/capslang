@@ -27,6 +27,8 @@ use windows_sys::Win32::UI::WindowsAndMessaging::{
     SM_CYVIRTUALSCREEN, SM_XVIRTUALSCREEN, SM_YVIRTUALSCREEN, WS_CAPTION,
 };
 
+use crate::uia;
+
 /// Installed layouts as two-letter codes, and which one the focused window uses.
 pub struct Languages {
     pub labels: Vec<String>,
@@ -98,18 +100,53 @@ pub fn caret_rect() -> Option<RECT> {
         if GetGUIThreadInfo(0, &mut info) == 0 {
             return None;
         }
-        if !info.hwndCaret.is_null() && info.rcCaret.bottom > info.rcCaret.top {
-            return Some(client_to_physical(info.hwndCaret, info.rcCaret));
-        }
-        let target = if info.hwndFocus.is_null() {
+        let focus = if info.hwndFocus.is_null() {
             info.hwndActive
         } else {
             info.hwndFocus
         };
-        if target.is_null() || IsHungAppWindow(target) != 0 {
-            return None;
-        }
-        accessible_caret_location(target)
+        let found = if !info.hwndCaret.is_null() && info.rcCaret.bottom > info.rcCaret.top {
+            Some(client_to_physical(info.hwndCaret, info.rcCaret))
+        } else if IsHungAppWindow(focus) != 0 {
+            // Both queries below call into the app and would wait for it.
+            None
+        } else {
+            msaa_caret(focus).or_else(uia::caret_rect)
+        };
+        found.map(|caret| clear_of_shell(caret))
+    }
+}
+
+/// Caret that the focused window reports through IAccessible.
+unsafe fn msaa_caret(target: HWND) -> Option<RECT> {
+    if target.is_null() {
+        return None;
+    }
+    accessible_caret_location(target)
+}
+
+/// The Start menu and the search box are drawn above every normal topmost window, so a pill inside
+/// them would be hidden. Stretch the caret from the top of that window to the bottom of the screen,
+/// which leaves no room below and puts the pill just above the window.
+unsafe fn clear_of_shell(caret: RECT) -> RECT {
+    let window = GetForegroundWindow();
+    let mut bounds: RECT = zeroed();
+    // A store app's window is an ApplicationFrameWindow; a bare CoreWindow in front is the shell's.
+    if window.is_null()
+        || class_name(window) != "Windows.UI.Core.CoreWindow"
+        || GetWindowRect(window, &mut bounds) == 0
+    {
+        return caret;
+    }
+    let mut info: MONITORINFO = zeroed();
+    info.cbSize = size_of::<MONITORINFO>() as u32;
+    if GetMonitorInfoW(MonitorFromWindow(window, MONITOR_DEFAULTTONEAREST), &mut info) == 0 {
+        return caret;
+    }
+    RECT {
+        top: bounds.top.min(caret.top),
+        bottom: info.rcMonitor.bottom,
+        ..caret
     }
 }
 

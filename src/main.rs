@@ -8,6 +8,7 @@ mod settings;
 mod startup;
 mod target;
 mod tray;
+mod uia;
 
 use std::ptr::null_mut;
 
@@ -29,7 +30,7 @@ fn main() {
     if !keyboard::install() {
         return;
     }
-    indicator::set_enabled(settings::get("Indicator", 1) != 0);
+    indicator::set_enabled(settings::get("Indicator", 0) != 0);
     indicator::set_click(settings::get("IndicatorClick", 1) != 0);
     indicator::start();
     std::process::exit(tray::run());

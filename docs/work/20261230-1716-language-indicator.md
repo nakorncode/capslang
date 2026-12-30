@@ -21,10 +21,13 @@ apps and games, and it must be possible to turn it off. Research:
 | D3 | Nothing is shown without a caret, while the foreground window covers its monitor, while Windows reports a full-screen or presentation state, or while the mouse pointer is confined | The owner asked that games and full-screen apps are not disturbed |
 | D4 | It runs on its own thread; the keyboard hook only posts a message to it | A cross-process caret query must not run inside a low-level hook |
 | D5 | Drawn by the program itself with `windows-sys` only: shapes computed per pixel, text through GDI, shown with a layered click-through window | Smooth edges without a new dependency |
-| D6 | The tray menu gets "Show language indicator", saved as `Indicator`, on by default | The owner asked for enable and disable |
+| D6 | The tray menu gets "Show language indicator", saved as `Indicator`, off by default | The owner asked for enable and disable, and for off by default while some apps do not work |
 | D7 | A left click also shows the pill with the current language, without a slide; the tray entry "Show on click" turns that off, on by default | The owner asked to see the current language whenever they click into an app |
+| D10 | Apps that report no text caret (seen: Zed, OpenCode desktop) get no pill; this is a documented limit, not a fallback position | The owner chose to record it as a limitation |
 | D8 | Releasing Alt+Shift with no other key shows the pill, as CapsLock does; replaces the CapsLock-only choice | The owner switches with Alt+Shift too and asked for the same behaviour |
 | D9 | A CapsLock switch is requested from the focused window, not the foreground window | The owner found that the language did not change in a Windows text box |
+| D11 | When neither the system caret nor MSAA reports one, the caret comes from the UI Automation text pattern of a focused Edit or Text control; the interfaces are declared by hand | Windows Terminal and the Start menu search box report no caret the other ways; web pages and other documents also have a selection, so their control type is left out |
+| D12 | While the Start menu or search window is in front, the pill goes just above that window instead of below the caret | That window is drawn above every topmost window, so a pill inside it would be hidden |
 
 ## Done when
 
@@ -40,4 +43,4 @@ apps and games, and it must be possible to turn it off. Research:
 - [x] T2 Draw the pill and show it in a layered window. Files: `src/render.rs`, `src/overlay.rs`, `src/main.rs` (module lines), `Cargo.toml`. Check: `cargo test --release`, and look at the rendered pictures.
 - [x] T3 Indicator thread, CapsLock hook call, tray entry and README. Files: `src/indicator.rs`, `src/keyboard.rs`, `src/tray.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`.
 - [x] T4 Request the switch from the focused window; show the pill after Alt+Shift and after a click; tray entry "Show on click". Files: `src/keyboard.rs`, `src/indicator.rs`, `src/tray.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`.
-- [ ] T5 Fix the pill in the Start menu search, terminals, elevated windows and LINE, from what a caret probe reports there. Files: `src/target.rs`, `src/overlay.rs`, `src/indicator.rs`. Check: `cargo test --release`, and by hand.
+- [ ] T5 Fix the pill in the Start menu search, terminals, elevated windows and LINE, from what a caret probe reports there. Files: `src/target.rs`, `src/uia.rs`, `src/overlay.rs`, `src/indicator.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`, and by hand.
