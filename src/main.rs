@@ -1,13 +1,11 @@
 #![windows_subsystem = "windows"]
 
+mod indicator;
 mod keyboard;
-#[allow(dead_code)]
 mod overlay;
-#[allow(dead_code)]
 mod render;
 mod settings;
 mod startup;
-#[allow(dead_code)]
 mod target;
 mod tray;
 
@@ -31,5 +29,7 @@ fn main() {
     if !keyboard::install() {
         return;
     }
+    indicator::set_enabled(settings::get("Indicator", 1) != 0);
+    indicator::start();
     std::process::exit(tray::run());
 }

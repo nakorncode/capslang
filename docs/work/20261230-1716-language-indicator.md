@@ -25,8 +25,8 @@ apps and games, and it must be possible to turn it off. Research:
 
 ## Done when
 
-- [ ] `cargo test --release` passes and the release executable stays under 300 KB.
-- [ ] A rendered picture of the pill in both themes looks like the macOS pill (looked at).
+- [x] `cargo test --release` passes and the release executable stays under 300 KB.
+- [x] A rendered picture of the pill in both themes looks like the macOS pill (looked at).
 - [ ] In a text field, CapsLock shows the pill at the caret with the new language highlighted (by hand).
 - [ ] In a full-screen or borderless window nothing appears (by hand).
 - [ ] Unchecking the menu entry stops it, and the choice survives a restart (by hand).
@@ -35,4 +35,4 @@ apps and games, and it must be possible to turn it off. Research:
 
 - [x] T1 Find the caret, the languages and the reasons to stay hidden. Files: `src/target.rs`, `src/main.rs` (module line), `Cargo.toml`. Check: `cargo test --release`.
 - [x] T2 Draw the pill and show it in a layered window. Files: `src/render.rs`, `src/overlay.rs`, `src/main.rs` (module lines), `Cargo.toml`. Check: `cargo test --release`, and look at the rendered pictures.
-- [ ] T3 Indicator thread, CapsLock hook call, tray entry and README. Files: `src/indicator.rs`, `src/keyboard.rs`, `src/tray.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`.
+- [x] T3 Indicator thread, CapsLock hook call, tray entry and README. Files: `src/indicator.rs`, `src/keyboard.rs`, `src/tray.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`.

@@ -1,6 +1,6 @@
 # CapsLang
 
-CapsLang is a small Windows program that changes the input language when you press the CapsLock key. It runs in the background, shows an icon in the notification area, and does nothing else.
+CapsLang is a small Windows program that changes the input language when you press the CapsLock key. It runs in the background, shows an icon in the notification area, can show which language you switched to, and does nothing else.
 
 ## Download
 
@@ -21,6 +21,7 @@ Right-click the CapsLang icon to open the menu. CapsLang saves every setting for
 | Menu item | Purpose | Default |
 |---|---|---|
 | **Enable CapsLang** | Turns the language change on or off. While it is off, CapsLock works as it normally does. | On |
+| **Show language indicator** | Turns the small language pill on or off. See [Language indicator](#language-indicator). | On |
 | **Use normal Caps Lock when holding** | Opens a submenu with **Shift**, **Ctrl** and **Alt**. For each key that is checked, holding that key while you press CapsLock turns capital letters on or off instead of changing the language. You can check any number of keys. | All checked |
 | **Start with Windows** | Starts CapsLang automatically when you sign in. Choose one of the options described below. | Off |
 
@@ -36,6 +37,12 @@ Right-click the CapsLang icon to open the menu. CapsLang saves every setting for
 Creating or removing a scheduled task requires administrator permission, so Windows asks you to confirm once when you choose **High** or **Highest**, or when you change from either of them to another option. If you decline, CapsLang keeps your previous choice. Only one startup method is active at a time.
 
 Before you uninstall CapsLang, choose **Off** if you were using **High** or **Highest**. The uninstaller does not run as administrator, so it cannot remove the scheduled task.
+
+## Language indicator
+
+After you press CapsLock, a small pill appears next to the text cursor. It lists the installed languages as two-letter codes and highlights the one you are now typing in. The pill fades out after about one and a half seconds. It follows the light or dark theme of Windows apps.
+
+The pill appears only where the program can find the text cursor. It stays hidden in full-screen and borderless windows, in presentation mode, and when the mouse pointer is confined to a window. To turn it off, uncheck **Show language indicator** in the tray menu.
 
 ## Build from source
 

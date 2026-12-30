@@ -1,7 +1,7 @@
 use std::ptr::{null, null_mut};
 use std::sync::atomic::{AtomicU32, Ordering};
 
-use crate::{keyboard, settings, startup};
+use crate::{indicator, keyboard, settings, startup};
 
 use windows_sys::Win32::Foundation::{HWND, LPARAM, LRESULT, POINT, WPARAM};
 use windows_sys::Win32::System::LibraryLoader::GetModuleHandleW;
@@ -23,6 +23,8 @@ const WM_TRAY: u32 = WM_APP + 1;
 const EXIT_ID: u32 = 1;
 /// Menu command id of the checkable Enabled entry.
 const ENABLED_ID: u32 = 2;
+/// Menu command id of the checkable Show language indicator entry.
+const INDICATOR_ID: u32 = 10;
 /// Menu entries that choose which modifiers keep CapsLock: id, text, setting name, mask bit.
 const MODIFIERS: [(u32, &str, &str, u32); 3] = [
     (3, "Shift", "ShiftCapsLock", 1),
@@ -90,6 +92,10 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
         let on = !keyboard::is_enabled();
         keyboard::set_enabled(on);
         settings::set("Enabled", on as u32);
+    } else if msg == WM_COMMAND && (wparam & 0xffff) as u32 == INDICATOR_ID {
+        let on = !indicator::is_enabled();
+        indicator::set_enabled(on);
+        settings::set("Indicator", on as u32);
     } else if msg == WM_COMMAND && MODIFIERS.iter().any(|m| m.0 == (wparam & 0xffff) as u32) {
         toggle_modifier((wparam & 0xffff) as u32);
     } else if msg == WM_COMMAND && STARTUP_IDS.contains(&((wparam & 0xffff) as u32)) {
@@ -110,6 +116,8 @@ unsafe fn show_menu(hwnd: HWND) {
     AppendMenuW(menu, MF_SEPARATOR, 0, null());
     let check = if keyboard::is_enabled() { MF_CHECKED } else { 0 };
     AppendMenuW(menu, MF_STRING | check, ENABLED_ID as usize, wide("Enable CapsLang").as_ptr());
+    let check = if indicator::is_enabled() { MF_CHECKED } else { 0 };
+    AppendMenuW(menu, MF_STRING | check, INDICATOR_ID as usize, wide("Show language indicator").as_ptr());
     let modifier_menu = CreatePopupMenu();
     for &(id, text, _, bit) in MODIFIERS.iter() {
         let check = if keyboard::modifier_mask() & bit != 0 { MF_CHECKED } else { 0 };

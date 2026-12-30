@@ -94,6 +94,7 @@ unsafe extern "system" fn hook_proc(code: i32, wparam: WPARAM, lparam: LPARAM) -
                     return CallNextHookEx(null_mut(), code, wparam, lparam);
                 }
                 switch_language();
+                crate::indicator::switched();
             } else if up && PASS.swap(false, Ordering::Relaxed) {
                 return CallNextHookEx(null_mut(), code, wparam, lparam);
             }
