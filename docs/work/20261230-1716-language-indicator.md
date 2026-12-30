@@ -22,6 +22,9 @@ apps and games, and it must be possible to turn it off. Research:
 | D4 | It runs on its own thread; the keyboard hook only posts a message to it | A cross-process caret query must not run inside a low-level hook |
 | D5 | Drawn by the program itself with `windows-sys` only: shapes computed per pixel, text through GDI, shown with a layered click-through window | Smooth edges without a new dependency |
 | D6 | The tray menu gets "Show language indicator", saved as `Indicator`, on by default | The owner asked for enable and disable |
+| D7 | A left click also shows the pill with the current language, without a slide; the tray entry "Show on click" turns that off, on by default | The owner asked to see the current language whenever they click into an app |
+| D8 | Releasing Alt+Shift with no other key shows the pill, as CapsLock does; replaces the CapsLock-only choice | The owner switches with Alt+Shift too and asked for the same behaviour |
+| D9 | A CapsLock switch is requested from the focused window, not the foreground window | The owner found that the language did not change in a Windows text box |
 
 ## Done when
 
@@ -36,3 +39,5 @@ apps and games, and it must be possible to turn it off. Research:
 - [x] T1 Find the caret, the languages and the reasons to stay hidden. Files: `src/target.rs`, `src/main.rs` (module line), `Cargo.toml`. Check: `cargo test --release`.
 - [x] T2 Draw the pill and show it in a layered window. Files: `src/render.rs`, `src/overlay.rs`, `src/main.rs` (module lines), `Cargo.toml`. Check: `cargo test --release`, and look at the rendered pictures.
 - [x] T3 Indicator thread, CapsLock hook call, tray entry and README. Files: `src/indicator.rs`, `src/keyboard.rs`, `src/tray.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`.
+- [ ] T4 Request the switch from the focused window; show the pill after Alt+Shift and after a click; tray entry "Show on click". Files: `src/keyboard.rs`, `src/indicator.rs`, `src/tray.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`.
+- [ ] T5 Fix the pill in the Start menu search, terminals, elevated windows and LINE, from what a caret probe reports there. Files: `src/target.rs`, `src/overlay.rs`, `src/indicator.rs`. Check: `cargo test --release`, and by hand.
