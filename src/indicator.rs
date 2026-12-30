@@ -1,5 +1,5 @@
 //! Language indicator: a small pill at the text caret that shows the input languages after a
-//! CapsLock switch. It runs on its own thread. The keyboard hook only posts a message there, so
+//! CapsLock or Alt+Shift switch, or after a click. It runs on its own thread. The keyboard hook only posts a message there, so
 //! the caret query never runs inside the low-level hook.
 
 use std::mem::zeroed;
@@ -23,6 +23,8 @@ use crate::target;
 const WM_SWITCH: u32 = WM_APP + 1;
 /// Thread message: the indicator was turned off, so hide the pill.
 const WM_HIDE: u32 = WM_APP + 2;
+/// Thread message: the left mouse button was released.
+const WM_CLICK: u32 = WM_APP + 3;
 /// Gap between the caret and the pill, in DIP.
 const GAP_DIP: f32 = 6.0;
 /// Wait between a switch and the first frame, in ms.
@@ -41,9 +43,16 @@ const HOLD_START_MS: f32 = DELAY_MS + SLIDE_MS;
 const FRAME_MS: u32 = 15;
 /// Longest interval of the re-check during the hold, in ms.
 const WATCH_MS: u32 = 100;
+/// Wait between a click and the pill, in ms.
+const CLICK_DELAY_MS: u32 = 120;
+/// A click this soon after a key switch is ignored, in ms.
+const CLICK_QUIET_MS: f32 = 500.0;
 
 /// While false the indicator never shows.
 static ENABLED: AtomicBool = AtomicBool::new(true);
+
+/// While false a left click does not show the pill.
+static CLICK: AtomicBool = AtomicBool::new(true);
 
 /// Id of the indicator thread's message queue, or 0 before the thread is ready.
 static THREAD: AtomicU32 = AtomicU32::new(0);
@@ -88,6 +97,15 @@ pub fn timeline(elapsed: f32, fade_in: bool) -> Step {
     }
 }
 
+/// True when a click may show the pill: no key switch happened within `CLICK_QUIET_MS`.
+/// `since_switch_ms` is None when no key switch has happened yet.
+pub fn click_allowed(since_switch_ms: Option<f32>) -> bool {
+    match since_switch_ms {
+        Some(ms) => ms >= CLICK_QUIET_MS,
+        None => true,
+    }
+}
+
 /// Milliseconds until the next frame: every 15 ms while the highlight slides or the pill fades,
 /// and at most every 100 ms during the hold, so that a change is noticed soon.
 pub fn next_frame_ms(elapsed: f32) -> u32 {
@@ -111,10 +129,27 @@ pub fn is_enabled() -> bool {
     ENABLED.load(Ordering::Relaxed)
 }
 
-/// Called by the keyboard hook after a CapsLock switch. It only posts a message and never blocks.
+/// Turns the click pill on or off. It does not hide a pill that is showing.
+pub fn set_click(on: bool) {
+    CLICK.store(on, Ordering::Relaxed);
+}
+
+/// Reports whether a left click shows the pill.
+pub fn click_enabled() -> bool {
+    CLICK.load(Ordering::Relaxed)
+}
+
+/// Called by the keyboard hook after a CapsLock or Alt+Shift switch. It only posts a message and never blocks.
 pub fn switched() {
     if is_enabled() {
         post(WM_SWITCH);
+    }
+}
+
+/// Called by the mouse hook after a left button release. It only posts a message and never blocks.
+pub fn clicked() {
+    if is_enabled() && click_enabled() {
+        post(WM_CLICK);
     }
 }
 
@@ -155,6 +190,7 @@ fn run() {
             match msg.message {
                 WM_SWITCH => state.on_switch(),
                 WM_HIDE => state.on_hide(),
+                WM_CLICK => state.on_click(),
                 WM_TIMER if msg.hwnd.is_null() => state.on_timer(msg.wParam),
                 _ => {
                     TranslateMessage(&msg);
@@ -225,8 +261,12 @@ struct State {
     switched_at: Instant,
     /// Waits after a switch before the pill is checked and shown.
     delay: Timer,
+    /// Waits after a click before the pill is checked and shown.
+    click: Timer,
     /// Drives the frames of the pill.
     frames: Timer,
+    /// True once a key switch has happened since the program started.
+    switched: bool,
     shown: Option<Shown>,
     anim: Option<Anim>,
     /// True while the pill is on screen, including while it fades out.
@@ -241,7 +281,9 @@ impl State {
             overlay,
             switched_at: Instant::now(),
             delay: Timer::default(),
+            click: Timer::default(),
             frames: Timer::default(),
+            switched: false,
             shown: None,
             anim: None,
             visible: false,
@@ -249,19 +291,38 @@ impl State {
         }
     }
 
-    /// Starts the wait after a switch. A switch during a wait restarts it.
+    /// Starts the wait after a switch. A switch during a wait restarts it, and a switch wins over a pending click.
     fn on_switch(&mut self) {
+        self.switched = true;
         self.switched_at = Instant::now();
+        self.click.kill();
         self.delay.set(DELAY_MS as u32);
+    }
+
+    /// Starts the wait after a left click, unless the indicator or the click option is off or a key switch was just now.
+    fn on_click(&mut self) {
+        if !is_enabled() || !click_enabled() {
+            return;
+        }
+        let since = self
+            .switched
+            .then(|| self.switched_at.elapsed().as_secs_f32() * 1000.0);
+        if click_allowed(since) {
+            self.click.set(CLICK_DELAY_MS);
+        }
     }
 
     fn on_hide(&mut self) {
         self.delay.kill();
+        self.click.kill();
         self.hide();
     }
 
     fn on_timer(&mut self, id: usize) {
-        if self.delay.is(id) {
+        if self.click.is(id) {
+            self.click.kill();
+            self.begin_click();
+        } else if self.delay.is(id) {
             self.delay.kill();
             self.begin();
         } else if self.frames.is(id) {
@@ -269,20 +330,32 @@ impl State {
         }
     }
 
+    /// Reads what the pill shows: the caret, the languages and the theme. None when the pill must stay hidden.
+    fn prepare() -> Option<(Shown, usize)> {
+        if target::suppressed() {
+            return None;
+        }
+        let caret = target::caret_rect()?;
+        let langs = target::languages()?;
+        let (work, scale) = overlay::monitor_for(&caret);
+        let current = langs.current;
+        let shown = Shown {
+            window: unsafe { GetForegroundWindow() },
+            caret,
+            work,
+            scale,
+            labels: langs.labels,
+            dark: overlay::dark_theme(),
+        };
+        Some((shown, current))
+    }
+
     /// Checks that the pill may show, then starts the animation for the switch that is due.
     fn begin(&mut self) {
-        if target::suppressed() {
-            return self.hide();
-        }
-        let Some(caret) = target::caret_rect() else {
+        let Some((shown, to)) = Self::prepare() else {
             return self.hide();
         };
-        let Some(langs) = target::languages() else {
-            return self.hide();
-        };
-        let (work, scale) = overlay::monitor_for(&caret);
-        let count = langs.labels.len();
-        let to = langs.current;
+        let count = shown.labels.len();
         let previous = (to + count - 1) % count;
         let fade_in = !self.visible;
         let from = if self.visible {
@@ -290,14 +363,7 @@ impl State {
         } else {
             previous as f32
         };
-        self.shown = Some(Shown {
-            window: unsafe { GetForegroundWindow() },
-            caret,
-            work,
-            scale,
-            labels: langs.labels,
-            dark: overlay::dark_theme(),
-        });
+        self.shown = Some(shown);
         self.anim = Some(Anim {
             at: self.switched_at,
             from,
@@ -305,6 +371,28 @@ impl State {
             fade_in,
         });
         self.frame(Instant::now());
+    }
+
+    /// Shows the pill for a click at the current language, without a slide. The fade and the hold are those of a switch.
+    fn begin_click(&mut self) {
+        let Some((shown, current)) = Self::prepare() else {
+            return self.hide();
+        };
+        let now = Instant::now();
+        // The timeline starts one delay back, so the fade in begins at once, as it does after a switch.
+        let at = now
+            .checked_sub(Duration::from_millis(DELAY_MS as u64))
+            .unwrap_or(now);
+        let to = current as f32;
+        let fade_in = !self.visible;
+        self.shown = Some(shown);
+        self.anim = Some(Anim {
+            at,
+            from: to,
+            to,
+            fade_in,
+        });
+        self.frame(now);
     }
 
     /// Draws the pill for `now`, or hides it when the timeline is over. During the hold it also
@@ -378,7 +466,7 @@ impl State {
 
 #[cfg(test)]
 mod tests {
-    use super::{next_frame_ms, timeline, Step, Timer};
+    use super::{click_allowed, next_frame_ms, timeline, Step, Timer};
     use windows_sys::Win32::UI::WindowsAndMessaging::{GetMessageW, MSG, WM_TIMER};
 
     fn shown(step: Step) -> (f32, u8) {
@@ -473,5 +561,22 @@ mod tests {
     #[test]
     fn indicator_hold_check_wakes_for_fade_out() {
         assert_eq!(next_frame_ms(1195.0), 5);
+    }
+
+    #[test]
+    fn indicator_click_allowed_without_any_key_switch() {
+        assert!(click_allowed(None));
+    }
+
+    #[test]
+    fn indicator_click_ignored_within_500_ms_of_key_switch() {
+        assert!(!click_allowed(Some(0.0)));
+        assert!(!click_allowed(Some(499.0)));
+    }
+
+    #[test]
+    fn indicator_click_allowed_from_500_ms_after_key_switch() {
+        assert!(click_allowed(Some(500.0)));
+        assert!(click_allowed(Some(2000.0)));
     }
 }

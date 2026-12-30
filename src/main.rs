@@ -30,6 +30,7 @@ fn main() {
         return;
     }
     indicator::set_enabled(settings::get("Indicator", 1) != 0);
+    indicator::set_click(settings::get("IndicatorClick", 1) != 0);
     indicator::start();
     std::process::exit(tray::run());
 }

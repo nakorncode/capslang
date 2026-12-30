@@ -22,6 +22,7 @@ Right-click the CapsLang icon to open the menu. CapsLang saves every setting for
 |---|---|---|
 | **Enable CapsLang** | Turns the language change on or off. While it is off, CapsLock works as it normally does. | On |
 | **Show language indicator** | Turns the small language pill on or off. See [Language indicator](#language-indicator). | On |
+| **Show on click** | Shows the language pill when you left-click, so you can see the current language. It is greyed out while **Show language indicator** is off. See [Language indicator](#language-indicator). | On |
 | **Use normal Caps Lock when holding** | Opens a submenu with **Shift**, **Ctrl** and **Alt**. For each key that is checked, holding that key while you press CapsLock turns capital letters on or off instead of changing the language. You can check any number of keys. | All checked |
 | **Start with Windows** | Starts CapsLang automatically when you sign in. Choose one of the options described below. | Off |
 
@@ -40,7 +41,9 @@ Before you uninstall CapsLang, choose **Off** if you were using **High** or **Hi
 
 ## Language indicator
 
-After you press CapsLock, a small pill appears next to the text cursor. It lists the installed languages as two-letter codes and highlights the one you are now typing in. The pill fades out after about one and a half seconds. It follows the light or dark theme of Windows apps.
+After you press CapsLock, or release Alt+Shift, a small pill appears next to the text cursor. It lists the installed languages as two-letter codes and highlights the one you are now typing in. The pill fades out after about one and a half seconds. It follows the light or dark theme of Windows apps. CapsLang does not change Alt+Shift itself: Windows still switches the language, and CapsLang only shows the pill.
+
+When you left-click, the pill also appears with the current language, without the sliding highlight. This is turned off by unchecking **Show on click** in the tray menu. A click shortly after a key switch (within half a second) does not show the pill.
 
 The pill appears only where the program can find the text cursor. It stays hidden in full-screen and borderless windows, in presentation mode, and when the mouse pointer is confined to a window. To turn it off, uncheck **Show language indicator** in the tray menu.
 

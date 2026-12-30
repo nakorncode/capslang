@@ -25,6 +25,8 @@ const EXIT_ID: u32 = 1;
 const ENABLED_ID: u32 = 2;
 /// Menu command id of the checkable Show language indicator entry.
 const INDICATOR_ID: u32 = 10;
+/// Menu command id of the checkable Show on click entry.
+const CLICK_ID: u32 = 11;
 /// Menu entries that choose which modifiers keep CapsLock: id, text, setting name, mask bit.
 const MODIFIERS: [(u32, &str, &str, u32); 3] = [
     (3, "Shift", "ShiftCapsLock", 1),
@@ -96,6 +98,10 @@ unsafe extern "system" fn window_proc(hwnd: HWND, msg: u32, wparam: WPARAM, lpar
         let on = !indicator::is_enabled();
         indicator::set_enabled(on);
         settings::set("Indicator", on as u32);
+    } else if msg == WM_COMMAND && (wparam & 0xffff) as u32 == CLICK_ID {
+        let on = !indicator::click_enabled();
+        indicator::set_click(on);
+        settings::set("IndicatorClick", on as u32);
     } else if msg == WM_COMMAND && MODIFIERS.iter().any(|m| m.0 == (wparam & 0xffff) as u32) {
         toggle_modifier((wparam & 0xffff) as u32);
     } else if msg == WM_COMMAND && STARTUP_IDS.contains(&((wparam & 0xffff) as u32)) {
@@ -118,6 +124,10 @@ unsafe fn show_menu(hwnd: HWND) {
     AppendMenuW(menu, MF_STRING | check, ENABLED_ID as usize, wide("Enable CapsLang").as_ptr());
     let check = if indicator::is_enabled() { MF_CHECKED } else { 0 };
     AppendMenuW(menu, MF_STRING | check, INDICATOR_ID as usize, wide("Show language indicator").as_ptr());
+    // Greyed out while the indicator is off, since it has no effect then.
+    let grey = if indicator::is_enabled() { 0 } else { MF_GRAYED };
+    let check = if indicator::click_enabled() { MF_CHECKED } else { 0 };
+    AppendMenuW(menu, MF_STRING | check | grey, CLICK_ID as usize, wide("Show on click").as_ptr());
     let modifier_menu = CreatePopupMenu();
     for &(id, text, _, bit) in MODIFIERS.iter() {
         let check = if keyboard::modifier_mask() & bit != 0 { MF_CHECKED } else { 0 };
