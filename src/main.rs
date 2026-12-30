@@ -3,6 +3,8 @@
 mod keyboard;
 mod settings;
 mod startup;
+#[allow(dead_code)]
+mod target;
 mod tray;
 
 use std::ptr::null_mut;

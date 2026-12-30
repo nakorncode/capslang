@@ -33,6 +33,6 @@ apps and games, and it must be possible to turn it off. Research:
 
 ## Tasks
 
-- [ ] T1 Find the caret, the languages and the reasons to stay hidden. Files: `src/target.rs`, `src/main.rs` (module line), `Cargo.toml`. Check: `cargo test --release`.
+- [x] T1 Find the caret, the languages and the reasons to stay hidden. Files: `src/target.rs`, `src/main.rs` (module line), `Cargo.toml`. Check: `cargo test --release`.
 - [ ] T2 Draw the pill and show it in a layered window. Files: `src/render.rs`, `src/overlay.rs`, `src/main.rs` (module lines), `Cargo.toml`. Check: `cargo test --release`, and look at the rendered pictures.
 - [ ] T3 Indicator thread, CapsLock hook call, tray entry and README. Files: `src/indicator.rs`, `src/keyboard.rs`, `src/tray.rs`, `src/main.rs`, `README.md`. Check: `cargo test --release`.
