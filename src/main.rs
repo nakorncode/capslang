@@ -1,6 +1,10 @@
 #![windows_subsystem = "windows"]
 
 mod keyboard;
+#[allow(dead_code)]
+mod overlay;
+#[allow(dead_code)]
+mod render;
 mod settings;
 mod startup;
 #[allow(dead_code)]
