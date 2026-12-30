@@ -2,7 +2,7 @@
 
 What may come next. A row here is no promise.
 
-Highest id used: P13
+Highest id used: P14
 
 Status: ⬜ todo · ⏳ doing · ✅ done · 🔴 blocked · 💤 later · 🗑️ dropped
 
@@ -17,6 +17,7 @@ Status: ⬜ todo · ⏳ doing · ✅ done · 🔴 blocked · 💤 later · 🗑�
 | P4 | ✅ done | Tray menu option to start with Windows at low, high or highest priority | 20261206-2150-startup-priority-menu |
 | P10 | ✅ done | Use the CapsLang logo as the tray, executable and installer icon | 20261206-2231-program-icon |
 | P11 | ✅ done | Make the program icon transparent instead of white | 20261207-0836-transparent-icon |
+| P14 | ⏳ doing | A macOS-style language indicator at the text caret, with an on/off menu entry | 20261230-1716-language-indicator |
 
 ## Release
 
